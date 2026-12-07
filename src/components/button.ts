@@ -16,8 +16,9 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const variants: Record<ButtonVariant, string> = {
-  // Brand orange with near-black text (4.83:1; see tokens.css).
-  primary: "bg-primary-brand-1 text-on-brand hover:brightness-105 hover:shadow-soft",
+  // Brand orange with white text (client choice, 3.71:1; see tokens.css).
+  // Hover darkens slightly, which also raises contrast.
+  primary: "bg-primary-brand-1 text-on-brand hover:brightness-95 hover:shadow-soft",
   // Ghost: transparent with a visible border, follows the surface's heading color.
   secondary: "border border-heading text-heading hover:bg-heading hover:text-bg",
   // For dark sections, where orange lacks contrast (2.82:1 on dark green).

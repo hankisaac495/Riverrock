@@ -11,8 +11,9 @@
  * tokens (see `surface-dark` in globals.css).
  *
  * Accessibility adjustments to the design system (WCAG 2.2 AA), all measured:
- * - Text on orange buttons is #171717 (4.83:1). No palette color reaches
- *   4.5:1 on #E15929 (#222222 is 4.29:1, #FDFCFC is 3.62:1).
+ * - Exception, by client decision: orange buttons use white text, which is
+ *   3.71:1 on #E15929 and below AA's 4.5:1 for text at button sizes.
+ *   Near-black #171717 (4.83:1) is the AA-passing alternative.
  * - Orange is never used for body-size text (3.62:1): it marks, underlines and
  *   fills instead. Links use primary-brand-2.
  * - Form field outlines use primary-dark-2 (5.75:1); #c9cfc9 (1.55:1) is kept
@@ -40,7 +41,7 @@
   --color-secondary-dark-3: #535353;
 
   /* ---------- Derived (accessibility / states) ---------- */
-  --color-on-brand: #171717; /* text on primary-brand-1 */
+  --color-on-brand: #ffffff; /* text on primary-brand-1 (client choice; 3.71:1) */
   --color-brand-tint: #fbe6de; /* soft tag background (brand-1 tint) */
   --color-error: #a3261b; /* form errors, 6.6:1 on light-1 */
 
