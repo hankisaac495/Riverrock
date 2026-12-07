@@ -67,5 +67,5 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     };
   }
 
-  return SUCCESS;
+  return { ...SUCCESS, engagement: values.engagement || undefined };
 }

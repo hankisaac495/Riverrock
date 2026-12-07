@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { submitContact } from "@/app/(site)/contact/actions";
 import { buttonClass } from "@/components/button";
+import { track } from "@/lib/analytics";
 import { ENGAGEMENT_TYPES, HONEYPOT_FIELD, STARTED_FIELD, type ContactState } from "@/lib/contact/schema";
 
 type ServiceOption = { _id: string; name: string | null; slug: string | null };
@@ -25,6 +26,11 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
   // Move focus to the result so screen reader and keyboard users hear it.
   useEffect(() => {
     if (state.status !== "idle") statusRef.current?.focus();
+  }, [state]);
+
+  // Conversion event: no personal details, just the kind of engagement.
+  useEffect(() => {
+    if (state.status === "success") track("Contact request", { engagement: state.engagement || "unspecified" });
   }, [state]);
 
   if (state.status === "success") {

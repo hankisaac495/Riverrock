@@ -19,6 +19,8 @@ export type ContactState = {
   message?: string;
   errors?: Partial<Record<keyof ContactFields, string>>;
   values?: Partial<ContactFields>;
+  /** On success: the engagement type, for the analytics conversion event. */
+  engagement?: string;
 };
 
 export const HONEYPOT_FIELD = "website";
