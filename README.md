@@ -72,6 +72,7 @@ settings. Needs `SANITY_API_WRITE_TOKEN` in `.env.local` (sanity.io/manage → A
 | `npm run typegen` | Regenerate `src/sanity/types.ts` after changing schemas or queries |
 | `npm run check:queries` | Run every query against the seed content, offline |
 | `npm run seed` | Load starter content into Sanity |
+| `npm run check:live` | Run the main queries against the live dataset |
 
 ## Caching and publishing
 

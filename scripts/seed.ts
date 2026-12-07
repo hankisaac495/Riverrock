@@ -26,23 +26,26 @@ if (!projectId || !token) {
 
 const client = createClient({ projectId, dataset, token, apiVersion: "2026-12-01", useCdn: false });
 const imageDir = path.join(import.meta.dirname, "..", "seed", "images");
-const uploaded = new Map<string, string>();
+// Promises, not ids: the same image used twice in one document is only uploaded once.
+const uploads = new Map<string, Promise<string>>();
 
-async function assetIdFor(file: string): Promise<string> {
-  const cached = uploaded.get(file);
-  if (cached) return cached;
-
-  const existing = await client.fetch<string | null>(
-    `*[_type == "sanity.imageAsset" && originalFilename == $file][0]._id`,
-    { file },
-  );
-  const id =
-    existing ??
-    (await client.assets.upload("image", await readFile(path.join(imageDir, file)), { filename: file }))._id;
-
-  uploaded.set(file, id);
-  console.log(`  image ${file} → ${id}`);
-  return id;
+function assetIdFor(file: string): Promise<string> {
+  let pending = uploads.get(file);
+  if (!pending) {
+    pending = (async () => {
+      const existing = await client.fetch<string | null>(
+        `*[_type == "sanity.imageAsset" && originalFilename == $file][0]._id`,
+        { file },
+      );
+      const id =
+        existing ??
+        (await client.assets.upload("image", await readFile(path.join(imageDir, file)), { filename: file }))._id;
+      console.log(`  image ${file} → ${id}`);
+      return id;
+    })();
+    uploads.set(file, pending);
+  }
+  return pending;
 }
 
 /** Walk a document and replace every { _sanityAsset: "file.jpg" } with an asset reference. */
