@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Barlow } from "next/font/google";
+import { SITE_NAME, allowIndexing, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Brand typeface. next/font self-hosts it at build time (no requests to Google from visitors).
@@ -11,8 +12,6 @@ const barlow = Barlow({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -21,6 +20,10 @@ export const metadata: Metadata = {
   },
   description:
     "Cross-media branding and design for the AI era. River Rock Creative keeps every expression of your brand coherent, in every channel.",
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+  // Kept out of search results until launch (ALLOW_INDEXING=true; see lib/site.ts).
+  robots: allowIndexing ? undefined : { index: false, follow: false },
 };
 
 // Root layout: html/body only. The public site chrome lives in app/(site)/layout.tsx

@@ -5,7 +5,9 @@ import { CtaBand } from "@/components/CtaBand";
 import { PortableText } from "@/components/PortableText";
 import { SanityImage } from "@/components/SanityImage";
 import { formatDate } from "@/lib/format";
+import { JsonLd } from "@/components/JsonLd";
 import { requireSection } from "@/lib/sections";
+import { absoluteUrl, siteUrl } from "@/lib/site";
 import { getArticle, getArticleSlugs } from "@/sanity/lib/data";
 import { urlFor } from "@/sanity/lib/image";
 
@@ -38,8 +40,21 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
   const article = await getArticle(slug);
   if (!article) notFound();
 
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.excerpt || undefined,
+    url: absoluteUrl(`/insights/${article.slug}`),
+    datePublished: article.publishedAt || undefined,
+    image: article.coverImage?.asset ? urlFor(article.coverImage).width(1200).height(630).url() : undefined,
+    author: article.author?.name ? { "@type": "Person", name: article.author.name } : { "@id": `${siteUrl}/#organization` },
+    publisher: { "@id": `${siteUrl}/#organization` },
+  };
+
   return (
     <article>
+      <JsonLd data={structured} />
       <Container as="header" className="pt-16 pb-10 md:pt-24">
         <p className="text-body">
           <time dateTime={article.publishedAt ?? undefined}>{formatDate(article.publishedAt)}</time>

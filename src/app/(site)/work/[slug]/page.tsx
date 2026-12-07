@@ -9,7 +9,9 @@ import { ExecutionBlocks } from "@/components/case-study/ExecutionBlocks";
 import { HumanAiToggle } from "@/components/case-study/HumanAiToggle";
 import { VideoPlayer } from "@/components/case-study/VideoPlayer";
 import { CaseStudyGrid } from "@/components/work/CaseStudyCard";
+import { JsonLd } from "@/components/JsonLd";
 import { requireSection } from "@/lib/sections";
+import { absoluteUrl, siteUrl } from "@/lib/site";
 import { getCaseStudy, getCaseStudySlugs, shouldShowMorph } from "@/sanity/lib/data";
 import { urlFor } from "@/sanity/lib/image";
 import { MEDIA_TYPES } from "@/sanity/schemaTypes/objects/mediaTypes";
@@ -58,8 +60,23 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
     ...(cs.mediaTouched?.length ? [{ term: "Media", value: cs.mediaTouched.map(mediumLabel).join(", ") }] : []),
   ];
 
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: cs.title,
+    headline: cs.title,
+    abstract: cs.oneLineResult || undefined,
+    url: absoluteUrl(`/work/${cs.slug}`),
+    datePublished: cs.publishedAt || undefined,
+    image: cs.heroImage?.asset ? urlFor(cs.heroImage).width(1200).height(630).url() : undefined,
+    creator: { "@id": `${siteUrl}/#organization` },
+    ...(cs.client ? { sourceOrganization: { "@type": "Organization", name: cs.client } } : {}),
+    keywords: cs.services?.map((s) => s.name).filter(Boolean).join(", ") || undefined,
+  };
+
   return (
     <article>
+      <JsonLd data={structured} />
       {/* 1. Hero */}
       <header>
         <Container className="pt-16 pb-10 md:pt-24">
