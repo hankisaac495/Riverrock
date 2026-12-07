@@ -37,7 +37,7 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   if (str(HONEYPOT_FIELD) || (started && now - started < MIN_FILL_MS)) return SUCCESS;
 
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (isRateLimited(ip, now)) {
+  if (await isRateLimited(ip, now)) {
     return {
       status: "error",
       message: "That's a lot of messages in a short time. Please wait a few minutes and try again.",
