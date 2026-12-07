@@ -1,0 +1,108 @@
+/*
+ * River Rock Creative — design tokens
+ *
+ * The single source of truth for the brand system. Everything visual on the
+ * site (Tailwind utilities, components, motion, canvas work) reads from these
+ * variables. Change a value here and it changes everywhere.
+ *
+ * Tailwind v4 turns every token in @theme into both a CSS variable and a
+ * utility class, e.g. --color-brand -> `bg-brand`, `text-brand`.
+ *
+ * Known so far: logo orange (#E25B22, from RRC-logo-2024.svg) and Barlow.
+ * TODO(client): the full visual design system (palette, secondary type,
+ * texture) will replace the placeholder values marked below.
+ */
+
+@theme {
+  /* ---------- Color: brand ---------- */
+  --color-brand: #e25b22; /* logo orange. 3.6:1 on white: large text, icons, fills only */
+  --color-brand-strong: #b4441a; /* AA-safe orange for body-size text and links on light bg */
+  --color-brand-soft: #fbe4d9; /* tint for backgrounds */
+
+  /* ---------- Color: neutrals (placeholder: warm "river stone" greys) ---------- */
+  --color-stone-50: #f7f5f2;
+  --color-stone-100: #ece8e2;
+  --color-stone-200: #d9d3ca;
+  --color-stone-300: #bdb5a9;
+  --color-stone-400: #978e82;
+  --color-stone-500: #736b60;
+  --color-stone-600: #59524a;
+  --color-stone-700: #423d37;
+  --color-stone-800: #2c2925;
+  --color-stone-900: #1a1816;
+  --color-stone-950: #0f0e0d;
+
+  /* ---------- Color: river (placeholder secondary, deep water) ---------- */
+  --color-river: #1f4e5f;
+  --color-river-soft: #dbe8ec;
+
+  /* ---------- Color: semantic (components use these, not raw values) ---------- */
+  --color-bg: var(--color-stone-50);
+  --color-surface: #ffffff;
+  --color-fg: var(--color-stone-900);
+  --color-muted: var(--color-stone-600);
+  --color-line: var(--color-stone-200);
+  --color-accent: var(--color-brand);
+  --color-accent-text: var(--color-brand-strong);
+  --color-focus: var(--color-river);
+
+  /* ---------- Typography ---------- */
+  /* --font-barlow is set by next/font in src/app/layout.tsx */
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid type scale: min at 360px viewport, max at 1440px */
+  --text-step--1: clamp(0.833rem, 0.81rem + 0.1vw, 0.889rem);
+  --text-step-0: clamp(1rem, 0.96rem + 0.19vw, 1.125rem);
+  --text-step-1: clamp(1.2rem, 1.13rem + 0.33vw, 1.406rem);
+  --text-step-2: clamp(1.44rem, 1.32rem + 0.54vw, 1.758rem);
+  --text-step-3: clamp(1.728rem, 1.54rem + 0.84vw, 2.197rem);
+  --text-step-4: clamp(2.074rem, 1.79rem + 1.27vw, 2.747rem);
+  --text-step-5: clamp(2.488rem, 2.06rem + 1.88vw, 3.433rem);
+  --text-step-6: clamp(2.986rem, 2.37rem + 2.73vw, 4.292rem);
+  --text-step-7: clamp(3.583rem, 2.7rem + 3.92vw, 5.365rem);
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.2;
+  --leading-normal: 1.55;
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.08em;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --spacing: 0.25rem;
+  /* Fluid section rhythm */
+  --spacing-section: clamp(4rem, 2.5rem + 6.5vw, 9rem);
+  --spacing-gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+
+  /* ---------- Layout ---------- */
+  --container-content: 72rem;
+  --container-prose: 42rem;
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-xl: 2rem;
+  --radius-pill: 999px;
+
+  /* ---------- Motion ---------- */
+  --ease-current: cubic-bezier(0.22, 1, 0.36, 1); /* long, settling ease */
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 700ms;
+}
+
+/* Motion off for anyone who asks for it. Components must also check
+   prefers-reduced-motion before starting JS/canvas animation. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
