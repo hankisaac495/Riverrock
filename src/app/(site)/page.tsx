@@ -16,8 +16,8 @@ export default async function HomePage() {
       <CurrentHero>
         <Container className="py-section md:min-h-[min(48rem,85vh)] md:content-center">
           <p className="eyebrow">{settings?.descriptor ?? "Building brand ecosystems."}</p>
-          <h1 id="hero-heading" className="mt-4 max-w-[14ch] text-title-1">
-            <SettlingText text={settings?.tagline ?? "Shaped by the current."} />
+          <h1 id="hero-heading" className="mt-4 text-title-1">
+            <SettlingText text={settings?.tagline ?? "Shaped by the current. Positioned to endure."} />
           </h1>
           <p className="mt-6 max-w-prose text-body-l">
             Your brand now lives in dozens of channels and a growing number of AI touchpoints. We keep every

@@ -58,7 +58,7 @@ const ok = (cond: unknown, msg: string) => {
 
 // Settings
 const settings = await run(q.settingsQuery);
-ok(settings.tagline === "Shaped by the current.", "settings: tagline");
+ok(settings.tagline === "Shaped by the current. Positioned to endure.", "settings: tagline");
 ok(settings.nav.length === 4, "settings: 4 nav items");
 
 // Home

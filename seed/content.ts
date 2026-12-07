@@ -401,7 +401,7 @@ export const articles: SeedDoc[] = [
 export const siteSettings: SeedDoc = {
   _id: "siteSettings",
   _type: "siteSettings",
-  tagline: "Shaped by the current.",
+  tagline: "Shaped by the current. Positioned to endure.",
   descriptor: "Building brand ecosystems.",
   description:
     "Cross-media branding and design for the AI era. River Rock Creative keeps every expression of your brand coherent, in every channel.",

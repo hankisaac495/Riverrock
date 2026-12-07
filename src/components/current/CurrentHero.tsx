@@ -18,17 +18,28 @@ export function CurrentHero({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Splits a headline into words that drift in one after another (CSS only). */
+/**
+ * Splits a headline into words that drift in one after another (CSS only).
+ * Each sentence starts on its own line; a sentence wraps only if it can't fit.
+ */
 export function SettlingText({ text }: { text: string }) {
-  const words = text.split(" ");
+  const sentences = text.trim().split(/(?<=[.!?])\s+/);
+  let n = 0;
   return (
     <>
-      {words.map((word, i) => (
-        <span key={i} className="settle-word" style={{ animationDelay: `${120 + i * 90}ms` }}>
-          {word}
-          {i < words.length - 1 ? " " : ""}
-        </span>
-      ))}
+      {sentences.map((sentence, s) => {
+        const words = sentence.split(/\s+/);
+        return (
+          <span key={s} className="block">
+            {words.map((word, i) => (
+              <span key={i} className="settle-word" style={{ animationDelay: `${120 + n++ * 90}ms` }}>
+                {word}
+                {i < words.length - 1 ? " " : ""}
+              </span>
+            ))}
+          </span>
+        );
+      })}
     </>
   );
 }
