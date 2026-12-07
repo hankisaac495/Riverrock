@@ -7,24 +7,28 @@ import { isSanityConfigured } from "../env";
 /**
  * Cached GROQ fetch.
  *
- * CMS content is cached for as long as possible ("max") and tagged. When an
- * editor publishes, Sanity calls /api/revalidate, which expires the matching
- * tags, so new content appears right away without time-based polling.
+ * Content is cached and tagged with the document types the query reads. When
+ * an editor publishes, the Sanity webhook hits /api/revalidate, which expires
+ * those tags, so the change shows on the next visit.
  *
- * Tags: always "sanity", plus whatever the caller passes (usually the
- * document types the query reads, e.g. ["caseStudy", "pillar"]).
+ * `scheduled: true` is for queries that hide content with a future publish
+ * date. Those re-check hourly so scheduled items appear on time even if
+ * nothing else is published.
  */
 export async function sanityFetch<T>({
   query,
   params = {},
-  tags = [],
+  tags,
+  scheduled = false,
 }: {
   query: string;
   params?: QueryParams;
-  tags?: string[];
+  tags: string[];
+  scheduled?: boolean;
 }): Promise<T | null> {
   "use cache";
-  cacheLife("max");
+  if (scheduled) cacheLife("hours");
+  else cacheLife("max");
   cacheTag("sanity", ...tags);
 
   if (!isSanityConfigured) return null;
