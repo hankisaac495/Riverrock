@@ -20,12 +20,12 @@ export function CrossMediaMorph({ heading, moments }: { heading: string | null; 
 
   return (
     <section aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="text-step-4">
+      <h2 id={`${id}-h`} className="text-title-2">
         {heading || "One idea, every medium"}
       </h2>
 
       <div className="mt-8 grid gap-8 md:grid-cols-[2fr_1fr] md:items-center">
-        <div className="relative aspect-square overflow-hidden rounded-md bg-stone-200">
+        <div className="relative aspect-square overflow-hidden bg-bg-alt">
           {moments.map((m, i) => (
             <div
               key={m._key}
@@ -60,14 +60,14 @@ export function CrossMediaMorph({ heading, moments }: { heading: string | null; 
                   type="button"
                   aria-pressed={i === index}
                   onClick={() => setIndex(i)}
-                  className="min-h-11 rounded-pill border border-line px-4 aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
+                  className="min-h-11 border border-field px-4 font-medium text-heading aria-pressed:border-secondary-dark-1 aria-pressed:bg-secondary-dark-1 aria-pressed:text-secondary-light-1"
                 >
                   {label(m.medium)}
                 </button>
               </li>
             ))}
           </ol>
-          <p aria-live="polite" className="mt-6 text-step-1">
+          <p aria-live="polite" className="mt-6 text-body-l">
             <span className="font-semibold">{label(current?.medium)}</span>
             {current?.caption ? `: ${current.caption}` : ""}
           </p>

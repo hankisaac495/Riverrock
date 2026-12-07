@@ -21,12 +21,12 @@ export default async function ContactPage() {
       />
       <Container className="grid gap-16 pb-section md:grid-cols-[2fr_1fr]">
         <ContactForm services={services} />
-        <aside aria-label="Other ways to reach us" className="space-y-4 text-muted">
+        <aside aria-label="Other ways to reach us" className="space-y-4 text-body">
           {settings?.location && <p>{settings.location}</p>}
           {settings?.contactEmail && (
             <p>
               Prefer email?{" "}
-              <a href={`mailto:${settings.contactEmail}`} className="text-accent-text underline underline-offset-4">
+              <a href={`mailto:${settings.contactEmail}`} className="link">
                 {settings.contactEmail}
               </a>
             </p>

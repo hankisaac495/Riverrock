@@ -72,14 +72,14 @@ export function WorkIndex({ items, options }: { items: CaseStudyCardData[]; opti
           .filter((s) => s.options.length > 0)
           .map((s) => (
             <div key={s.key} className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-              <label htmlFor={`${id}-${s.key}`} className="text-step--1 font-medium">
+              <label htmlFor={`${id}-${s.key}`} className="text-body-s font-medium">
                 {s.label}
               </label>
               <select
                 id={`${id}-${s.key}`}
                 value={active[s.key]}
                 onChange={(e) => setFilter(s.key, e.target.value)}
-                className="min-h-11 rounded-md border border-stone-400 bg-surface px-3"
+                className="min-h-11 border border-field bg-bg px-3"
               >
                 <option value="">{s.all}</option>
                 {s.options.map((o) => (
@@ -94,14 +94,14 @@ export function WorkIndex({ items, options }: { items: CaseStudyCardData[]; opti
           <button
             type="button"
             onClick={() => router.replace(pathname, { scroll: false })}
-            className="min-h-11 px-2 font-medium text-accent-text underline underline-offset-4"
+            className="min-h-11 px-2 link font-medium"
           >
             Clear filters
           </button>
         )}
       </form>
 
-      <p role="status" className="mt-6 text-muted">
+      <p role="status" className="mt-6 text-body">
         {anyActive ? `Showing ${filtered.length} of ${items.length} projects` : `${items.length} projects`}
       </p>
 
@@ -109,12 +109,12 @@ export function WorkIndex({ items, options }: { items: CaseStudyCardData[]; opti
         {filtered.length > 0 ? (
           <CaseStudyGrid items={filtered} headingLevel="h2" />
         ) : (
-          <p className="py-16 text-step-1">
+          <p className="py-16 text-body-l">
             Nothing matches all of those filters yet.{" "}
             <button
               type="button"
               onClick={() => router.replace(pathname, { scroll: false })}
-              className="text-accent-text underline underline-offset-4"
+              className="link"
             >
               See all work
             </button>

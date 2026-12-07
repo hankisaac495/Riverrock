@@ -22,25 +22,25 @@ export default async function InsightsPage() {
       <PageHeader eyebrow="Insights" title="Notes from the current." />
       <Container>
         {articles.length === 0 ? (
-          <p className="py-16 text-step-1">First articles coming soon.</p>
+          <p className="py-16 text-body-l">First articles coming soon.</p>
         ) : (
           <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {articles.map((a) => (
               <li key={a._id}>
                 <article className="group relative">
-                  <div className="relative aspect-[8/5] overflow-hidden rounded-md bg-stone-200">
+                  <div className="relative aspect-[8/5] overflow-hidden bg-bg-alt">
                     <SanityImage image={a.coverImage} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
                   </div>
-                  <p className="mt-4 text-step--1 text-muted">
+                  <p className="mt-4 text-body-s text-body">
                     <time dateTime={a.publishedAt ?? undefined}>{formatDate(a.publishedAt)}</time>
                     {a.author?.name && ` · ${a.author.name}`}
                   </p>
-                  <h2 className="mt-1 text-step-2">
-                    <Link href={`/insights/${a.slug}`} className="after:absolute after:inset-0 hover:text-accent-text">
+                  <h2 className="mt-1 text-title-4">
+                    <Link href={`/insights/${a.slug}`} className="after:absolute after:inset-0 hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-8">
                       {a.title}
                     </Link>
                   </h2>
-                  {a.excerpt && <p className="mt-2 text-muted">{a.excerpt}</p>}
+                  {a.excerpt && <p className="mt-2 text-body">{a.excerpt}</p>}
                 </article>
               </li>
             ))}

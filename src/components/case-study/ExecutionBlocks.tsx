@@ -24,22 +24,22 @@ export function ExecutionBlocks({ blocks }: { blocks: Block[] }) {
                 <ul className={`grid gap-4 ${grid}`}>
                   {block.images?.map((image) => (
                     <li key={image._key}>
-                      <SanityImage image={image} sizes={sizes} className="h-auto w-full rounded-md" />
+                      <SanityImage image={image} sizes={sizes} className="h-auto w-full" />
                     </li>
                   ))}
                 </ul>
-                {block.caption && <figcaption className="mt-3 text-step--1 text-muted">{block.caption}</figcaption>}
+                {block.caption && <figcaption className="mt-3 text-body-s text-body">{block.caption}</figcaption>}
               </figure>
             );
           }
           case "videoBlock":
             return (
               <figure key={block._key}>
-                <div className="relative aspect-video overflow-hidden rounded-md bg-stone-200">
+                <div className="relative aspect-video overflow-hidden bg-bg-alt">
                   <VideoPlayer video={block.video} sizes="(min-width: 1152px) 72rem, 100vw" />
                 </div>
                 {block.video?.caption && (
-                  <figcaption className="mt-3 text-step--1 text-muted">{block.video.caption}</figcaption>
+                  <figcaption className="mt-3 text-body-s text-body">{block.video.caption}</figcaption>
                 )}
               </figure>
             );
@@ -48,12 +48,12 @@ export function ExecutionBlocks({ blocks }: { blocks: Block[] }) {
           case "quoteBlock":
             return (
               <figure key={block._key} className="mx-auto max-w-3xl border-l-4 border-accent pl-6">
-                <blockquote className="text-step-3 leading-snug font-medium">“{block.quote}”</blockquote>
-                {block.attribution && <figcaption className="mt-3 text-muted">{block.attribution}</figcaption>}
+                <blockquote className="text-title-3 font-medium">“{block.quote}”</blockquote>
+                {block.attribution && <figcaption className="mt-3 text-body">{block.attribution}</figcaption>}
               </figure>
             );
           case "richTextBlock":
-            return <PortableText key={block._key} value={block.body} className="mx-auto max-w-prose text-step-1" />;
+            return <PortableText key={block._key} value={block.body} className="mx-auto max-w-prose text-body-l" />;
           default:
             return null;
         }

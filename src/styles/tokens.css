@@ -1,94 +1,107 @@
 /*
  * River Rock Creative — design tokens
  *
- * The single source of truth for the brand system. Everything visual on the
- * site (Tailwind utilities, components, motion, canvas work) reads from these
- * variables. Change a value here and it changes everywhere.
+ * Source: the River Rock design system (colors, Barlow type scale, square
+ * buttons). This file is the single source of truth: Tailwind turns every
+ * token in @theme into a CSS variable and a utility (e.g. --color-primary-brand-1
+ * -> `bg-primary-brand-1`).
  *
- * Tailwind v4 turns every token in @theme into both a CSS variable and a
- * utility class, e.g. --color-brand -> `bg-brand`, `text-brand`.
+ * Components use the SEMANTIC tokens (bg, heading, body, line, link…), never
+ * raw palette values, so a dark section only has to swap the semantic
+ * tokens (see `surface-dark` in globals.css).
  *
- * Known so far: logo orange (#E25B22, from RRC-logo-2024.svg) and Barlow.
- * TODO(client): the full visual design system (palette, secondary type,
- * texture) will replace the placeholder values marked below.
+ * Accessibility adjustments to the design system (WCAG 2.2 AA), all measured:
+ * - Text on orange buttons is #171717 (4.83:1). No palette color reaches
+ *   4.5:1 on #E15929 (#222222 is 4.29:1, #FDFCFC is 3.62:1).
+ * - Orange is never used for body-size text (3.62:1): it marks, underlines and
+ *   fills instead. Links use primary-brand-2.
+ * - Form field outlines use primary-dark-2 (5.75:1); #c9cfc9 (1.55:1) is kept
+ *   for dividers and card borders, which don't need to meet 3:1.
+ * - #929692 is for borders on dark surfaces only, not text (2.93:1).
  */
 
 @theme {
-  /* ---------- Color: brand ---------- */
-  --color-brand: #e25b22; /* logo orange. 3.6:1 on white: large text, icons, fills only */
-  --color-brand-strong: #b4441a; /* AA-safe orange for body-size text and links on light bg */
-  --color-brand-soft: #fbe4d9; /* tint for backgrounds */
+  /* ---------- Palette: primary ---------- */
+  --color-primary-brand-1: #e15929; /* buttons, icons, details */
+  --color-primary-brand-2: #474747; /* links, CTAs, hovers */
+  --color-primary-light-1: #fdfcfc; /* page background, headings on dark */
+  --color-primary-light-2: #ebf0eb; /* alternate sections, body text on dark */
+  --color-primary-light-3: #c9cfc9; /* borders, dividers on light */
+  --color-primary-dark-1: #2a462b; /* headings on light, dark sections */
+  --color-primary-dark-2: #606660; /* body text on light */
+  --color-primary-dark-3: #929692; /* borders on dark */
 
-  /* ---------- Color: neutrals (placeholder: warm "river stone" greys) ---------- */
-  --color-stone-50: #f7f5f2;
-  --color-stone-100: #ece8e2;
-  --color-stone-200: #d9d3ca;
-  --color-stone-300: #bdb5a9;
-  --color-stone-400: #978e82;
-  --color-stone-500: #736b60;
-  --color-stone-600: #59524a;
-  --color-stone-700: #423d37;
-  --color-stone-800: #2c2925;
-  --color-stone-900: #1a1816;
-  --color-stone-950: #0f0e0d;
+  /* ---------- Palette: secondary (button backgrounds, badges, nav highlights) ---------- */
+  --color-secondary-light-1: #fafafa;
+  --color-secondary-light-2: #f4f4f4;
+  --color-secondary-light-3: #e0e0e0;
+  --color-secondary-dark-1: #222222;
+  --color-secondary-dark-2: #3b3b3b;
+  --color-secondary-dark-3: #535353;
 
-  /* ---------- Color: river (placeholder secondary, deep water) ---------- */
-  --color-river: #1f4e5f;
-  --color-river-soft: #dbe8ec;
+  /* ---------- Derived (accessibility / states) ---------- */
+  --color-on-brand: #171717; /* text on primary-brand-1 */
+  --color-brand-tint: #fbe6de; /* soft tag background (brand-1 tint) */
+  --color-error: #a3261b; /* form errors, 6.6:1 on light-1 */
 
-  /* ---------- Color: semantic (components use these, not raw values) ---------- */
-  --color-bg: var(--color-stone-50);
-  --color-surface: #ffffff;
-  --color-fg: var(--color-stone-900);
-  --color-muted: var(--color-stone-600);
-  --color-line: var(--color-stone-200);
-  --color-accent: var(--color-brand);
-  --color-accent-text: var(--color-brand-strong);
-  --color-focus: var(--color-river);
+  /* ---------- Semantic (light surfaces by default) ---------- */
+  --color-bg: var(--color-primary-light-1);
+  --color-bg-alt: var(--color-primary-light-2);
+  --color-heading: var(--color-primary-dark-1);
+  --color-body: var(--color-primary-dark-2);
+  --color-line: var(--color-primary-light-3);
+  --color-field: var(--color-primary-dark-2); /* input outlines: need 3:1 */
+  --color-link: var(--color-primary-brand-2);
+  --color-accent: var(--color-primary-brand-1);
+  --color-focus: var(--color-primary-dark-1);
 
   /* ---------- Typography ---------- */
   /* --font-barlow is set by next/font in src/app/layout.tsx */
-  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
 
-  /* Fluid type scale: min at 360px viewport, max at 1440px */
-  --text-step--1: clamp(0.833rem, 0.81rem + 0.1vw, 0.889rem);
-  --text-step-0: clamp(1rem, 0.96rem + 0.19vw, 1.125rem);
-  --text-step-1: clamp(1.2rem, 1.13rem + 0.33vw, 1.406rem);
-  --text-step-2: clamp(1.44rem, 1.32rem + 0.54vw, 1.758rem);
-  --text-step-3: clamp(1.728rem, 1.54rem + 0.84vw, 2.197rem);
-  --text-step-4: clamp(2.074rem, 1.79rem + 1.27vw, 2.747rem);
-  --text-step-5: clamp(2.488rem, 2.06rem + 1.88vw, 3.433rem);
-  --text-step-6: clamp(2.986rem, 2.37rem + 2.73vw, 4.292rem);
-  --text-step-7: clamp(3.583rem, 2.7rem + 3.92vw, 5.365rem);
+  --text-title-1: clamp(3rem, 2.6151rem + 1.7105vw, 3.8125rem); /* hero, page titles */
+  --text-title-1--line-height: 1.08;
+  --text-title-2: clamp(2.5rem, 2.2336rem + 1.1842vw, 3.0625rem); /* section headings */
+  --text-title-2--line-height: 1.1;
+  --text-title-3: clamp(2.0625rem, 1.8849rem + 0.7895vw, 2.4375rem); /* subsections */
+  --text-title-3--line-height: 1.15;
+  --text-title-4: clamp(1.75rem, 1.6612rem + 0.3947vw, 1.9375rem); /* card titles */
+  --text-title-4--line-height: 1.2;
+  --text-title-5: clamp(1.4375rem, 1.3783rem + 0.2632vw, 1.5625rem);
+  --text-title-5--line-height: 1.25;
+  --text-title-6: clamp(1.1875rem, 1.1579rem + 0.1316vw, 1.25rem);
+  --text-title-6--line-height: 1.3;
+  --text-subtitle: 0.875rem; /* overlines, tags: uppercase, wide tracking */
+  --text-subtitle--line-height: 1.4;
+  --text-body-l: 1.125rem;
+  --text-body-l--line-height: 1.6;
+  --text-body-m: 1rem;
+  --text-body-m--line-height: 1.6;
+  --text-body-s: 0.875rem;
+  --text-body-s--line-height: 1.5;
 
   --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --font-weight-medium: 500; /* buttons */
+  --font-weight-semibold: 600; /* headings */
+  --tracking-subtitle: 0.12em;
 
-  --leading-tight: 1.05;
-  --leading-snug: 1.2;
-  --leading-normal: 1.55;
-  --tracking-tight: -0.02em;
-  --tracking-wide: 0.08em;
-
-  /* ---------- Spacing (4px base) ---------- */
+  /* ---------- Spacing ---------- */
+  /* Tailwind's unit stays 4px for fine control; layouts use even steps (8px rhythm). */
   --spacing: 0.25rem;
-  /* Fluid section rhythm */
   --spacing-section: clamp(4rem, 2.5rem + 6.5vw, 9rem);
-  --spacing-gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+  --spacing-gutter: clamp(1.5rem, 1rem + 2vw, 3rem);
 
   /* ---------- Layout ---------- */
   --container-content: 72rem;
   --container-prose: 42rem;
 
-  /* ---------- Radius ---------- */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
-  --radius-xl: 2rem;
-  --radius-pill: 999px;
+  /* ---------- Shape ---------- */
+  /* Square corners throughout (buttons and tags: 0px). Only switches are round. */
+
+  /* ---------- Elevation ---------- */
+  --shadow-soft: 0 1px 2px rgb(42 70 43 / 0.06), 0 8px 24px -12px rgb(42 70 43 / 0.18);
 
   /* ---------- Motion ---------- */
   --ease-current: cubic-bezier(0.22, 1, 0.36, 1); /* long, settling ease */
@@ -97,8 +110,6 @@
   --duration-slow: 700ms;
 }
 
-/* Motion off for anyone who asks for it. Components must also check
-   prefers-reduced-motion before starting JS/canvas animation. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;

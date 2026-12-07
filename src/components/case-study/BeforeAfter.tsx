@@ -18,16 +18,16 @@ export function BeforeAfter({
 
   return (
     <figure>
-      <div className="relative aspect-[8/5] overflow-hidden rounded-md bg-stone-200">
+      <div className="relative aspect-[8/5] overflow-hidden bg-bg-alt">
         <SanityImage image={before} fill sizes="(min-width: 1152px) 72rem, 100vw" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${pos}%)` }}>
           <SanityImage image={after} fill sizes="(min-width: 1152px) 72rem, 100vw" />
         </div>
         <div aria-hidden="true" className="absolute inset-y-0 w-0.5 bg-white shadow" style={{ left: `${pos}%` }} />
-        <span className="absolute top-3 left-3 rounded-sm bg-stone-900/80 px-2 py-1 text-step--1 text-white">
+        <span className="absolute top-3 left-3 bg-secondary-dark-1/85 px-2 py-1 text-body-s font-medium text-secondary-light-1">
           Before
         </span>
-        <span className="absolute top-3 right-3 rounded-sm bg-stone-900/80 px-2 py-1 text-step--1 text-white">
+        <span className="absolute top-3 right-3 bg-secondary-dark-1/85 px-2 py-1 text-body-s font-medium text-secondary-light-1">
           After
         </span>
       </div>
@@ -44,7 +44,7 @@ export function BeforeAfter({
         aria-valuetext={`${100 - pos}% after`}
         className="mt-4 w-full accent-(--color-accent)"
       />
-      {caption && <figcaption className="mt-2 text-step--1 text-muted">{caption}</figcaption>}
+      {caption && <figcaption className="mt-2 text-body-s text-body">{caption}</figcaption>}
     </figure>
   );
 }

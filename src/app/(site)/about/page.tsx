@@ -23,10 +23,10 @@ export default async function AboutPage() {
       />
 
       <Container as="section" aria-labelledby="culture-heading" className="grid gap-10 md:grid-cols-2">
-        <h2 id="culture-heading" className="text-step-4">
+        <h2 id="culture-heading" className="text-title-2">
           How we work together
         </h2>
-        <div className="space-y-4 text-step-1 text-muted">
+        <div className="space-y-4 text-body-l text-body">
           {/* TODO(client): culture copy in your own words */}
           <p>Small senior team. You work with the people doing the work.</p>
           <p>We say what we think, plainly, and we listen harder than we talk.</p>
@@ -36,17 +36,17 @@ export default async function AboutPage() {
 
       {team.length > 0 && (
         <Container as="section" aria-labelledby="team-heading" className="mt-section">
-          <h2 id="team-heading" className="text-step-4">
+          <h2 id="team-heading" className="text-title-2">
             The team
           </h2>
           <ul className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
             {team.map((member) => (
               <li key={member._id}>
-                <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-stone-200">
+                <div className="relative aspect-[4/5] overflow-hidden bg-bg-alt">
                   <SanityImage image={member.photo} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
                 </div>
-                <h3 className="mt-4 text-step-2">{member.name}</h3>
-                <p className="text-muted">{member.role}</p>
+                <h3 className="mt-4 text-title-4">{member.name}</h3>
+                <p className="text-body">{member.role}</p>
                 <PortableText value={member.bio} className="mt-3" />
               </li>
             ))}

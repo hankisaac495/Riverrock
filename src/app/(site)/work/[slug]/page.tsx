@@ -60,12 +60,12 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       {/* 1. Hero */}
       <header>
         <Container className="pt-16 pb-10 md:pt-24">
-          {cs.pillar?.name && <p className="font-medium tracking-wide text-accent-text uppercase">{cs.pillar.name}</p>}
-          <h1 className="mt-3 max-w-[22ch] text-step-6 leading-tight font-bold">{cs.title}</h1>
-          <p className="mt-6 max-w-prose text-step-2 text-muted">{cs.oneLineResult}</p>
+          {cs.pillar?.name && <p className="eyebrow">{cs.pillar.name}</p>}
+          <h1 className="mt-3 max-w-[22ch] text-title-1">{cs.title}</h1>
+          <p className="mt-6 max-w-prose text-title-5 font-normal">{cs.oneLineResult}</p>
         </Container>
         <Container>
-          <div className="relative aspect-[8/5] overflow-hidden rounded-lg bg-stone-200">
+          <div className="relative aspect-[8/5] overflow-hidden bg-bg-alt">
             {cs.heroMedia?.kind === "video" ? (
               <VideoPlayer video={cs.heroMedia.video} sizes="(min-width: 1152px) 72rem, 100vw" priority />
             ) : (
@@ -80,8 +80,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         <dl className="grid gap-6 border-y border-line py-6 sm:grid-cols-2 lg:grid-cols-5">
           {snapshot.map((s) => (
             <div key={s.term}>
-              <dt className="text-step--1 font-medium text-muted uppercase">{s.term}</dt>
-              <dd className="mt-1">{s.value}</dd>
+              <dt className="eyebrow">{s.term}</dt>
+              <dd className="mt-2 text-heading">{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -90,16 +90,16 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       {/* 3. Challenge and the idea */}
       <Container className="mt-section grid gap-12 md:grid-cols-2">
         <section aria-labelledby="challenge-heading">
-          <h2 id="challenge-heading" className="text-step-3">
+          <h2 id="challenge-heading" className="text-title-3">
             The challenge
           </h2>
-          <PortableText value={cs.challenge} className="mt-4 text-step-1" />
+          <PortableText value={cs.challenge} className="mt-4 text-body-l" />
         </section>
         <section aria-labelledby="idea-heading">
-          <h2 id="idea-heading" className="text-step-3">
+          <h2 id="idea-heading" className="text-title-3">
             The idea
           </h2>
-          <PortableText value={cs.idea} className="mt-4 text-step-1" />
+          <PortableText value={cs.idea} className="mt-4 text-body-l" />
         </section>
       </Container>
 
@@ -120,25 +120,25 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       {/* 6. Results and testimonial */}
       {(cs.results?.length || cs.testimonial) && (
         <Container as="section" aria-labelledby="results-heading" className="mt-section">
-          <h2 id="results-heading" className="text-step-3">
+          <h2 id="results-heading" className="text-title-3">
             Results
           </h2>
           {cs.results && cs.results.length > 0 && (
             <dl className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {cs.results.map((r) => (
                 <div key={r._key} className="flex flex-col-reverse border-t-4 border-accent pt-4">
-                  <dt className="mt-2 text-step-1 text-muted">{r.label}</dt>
-                  <dd className="text-step-7 leading-tight font-bold">{r.value}</dd>
+                  <dt className="mt-2 text-body-l text-body">{r.label}</dt>
+                  <dd className="text-title-1 font-semibold text-heading">{r.value}</dd>
                 </div>
               ))}
             </dl>
           )}
           {cs.testimonial?.quote && (
             <figure className="mt-16 max-w-3xl">
-              <blockquote className="text-step-3 leading-snug">“{cs.testimonial.quote}”</blockquote>
+              <blockquote className="text-title-4 text-heading">“{cs.testimonial.quote}”</blockquote>
               <figcaption className="mt-4">
                 <span className="font-semibold">{cs.testimonial.name}</span>
-                {cs.testimonial.role && <span className="text-muted">, {cs.testimonial.role}</span>}
+                {cs.testimonial.role && <span className="text-body">, {cs.testimonial.role}</span>}
               </figcaption>
             </figure>
           )}
@@ -149,20 +149,20 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       {cs.humanAiNotes && cs.humanAiNotes.length > 0 && (
         <Container className="mt-section">
           <HumanAiToggle>
-            <PortableText value={cs.humanAiNotes} className="text-step-1" />
+            <PortableText value={cs.humanAiNotes} className="text-body-l" />
           </HumanAiToggle>
         </Container>
       )}
 
       {cs.credits && cs.credits.length > 0 && (
         <Container as="section" aria-labelledby="credits-heading" className="mt-16">
-          <h2 id="credits-heading" className="text-step-1">
+          <h2 id="credits-heading" className="text-title-6">
             Credits
           </h2>
-          <ul className="mt-3 space-y-1 text-muted">
+          <ul className="mt-3 space-y-1 text-body">
             {cs.credits.map((c) => (
               <li key={c._key}>
-                <span className="text-fg">{c.name}</span>
+                <span className="text-heading">{c.name}</span>
                 {c.role && `: ${c.role}`}
               </li>
             ))}
@@ -173,7 +173,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       {/* 8. Related work + CTA */}
       {cs.related && cs.related.length > 0 && (
         <Container as="section" aria-labelledby="related-heading" className="mt-section">
-          <h2 id="related-heading" className="text-step-4">
+          <h2 id="related-heading" className="text-title-2">
             More work
           </h2>
           <div className="mt-10">

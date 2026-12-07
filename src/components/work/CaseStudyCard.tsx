@@ -28,7 +28,7 @@ export function CaseStudyCard({
   const meta = [item.client, item.pillar?.name].filter(Boolean).join(" · ");
   return (
     <article className="group relative flex flex-col">
-      <div className="relative aspect-[8/5] overflow-hidden rounded-md bg-stone-200">
+      <div className="relative aspect-[8/5] overflow-hidden bg-bg-alt">
         <SanityImage
           image={item.heroImage}
           fill
@@ -36,14 +36,14 @@ export function CaseStudyCard({
           className="transition-transform duration-(--duration-slow) ease-(--ease-current) group-hover:scale-[1.03]"
         />
       </div>
-      {meta && <p className="mt-4 text-step--1 text-muted">{meta}</p>}
-      <Heading className="mt-1 text-step-2">
+      {meta && <p className="eyebrow mt-5">{meta}</p>}
+      <Heading className="mt-2 text-title-5">
         {/* The link covers the whole card; the title is its accessible name. */}
-        <Link href={`/work/${item.slug}`} className="after:absolute after:inset-0 hover:text-accent-text">
+        <Link href={`/work/${item.slug}`} className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-accent group-hover:decoration-2 group-hover:underline-offset-4">
           {item.title}
         </Link>
       </Heading>
-      {item.oneLineResult && <p className="mt-2 text-muted">{item.oneLineResult}</p>}
+      {item.oneLineResult && <p className="mt-2 text-body">{item.oneLineResult}</p>}
     </article>
   );
 }

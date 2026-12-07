@@ -12,80 +12,93 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero. Phase 4 adds "The Current" generative flow field behind this. */}
-      <Container as="section" aria-labelledby="hero-heading" className="py-section">
-        <p className="font-medium tracking-wide text-accent-text uppercase">
-          {settings?.descriptor ?? "Building brand ecosystems."}
-        </p>
-        <h1 id="hero-heading" className="mt-4 max-w-[14ch] text-step-7 leading-tight font-bold">
-          {settings?.tagline ?? "Shaped by the current."}
-        </h1>
-        <p className="mt-6 max-w-prose text-step-1 text-muted">
-          Your brand now lives in dozens of channels and a growing number of AI touchpoints. We keep every
-          expression of it coherent, so it moves with the current and stays unmistakably yours.
-        </p>
-        <div className="mt-10 flex flex-wrap gap-4">
-          <ButtonLink href="/work">See the work</ButtonLink>
-          <ButtonLink href="/contact" variant="secondary">
-            Start a project
-          </ButtonLink>
-        </div>
-      </Container>
-
-      {featured.length > 0 && (
-        <Container as="section" aria-labelledby="featured-heading" className="py-12">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="featured-heading" className="text-step-4">
-              Selected work
-            </h2>
-            <Link href="/work" className="font-medium text-accent-text underline underline-offset-4">
-              All work
-            </Link>
-          </div>
-          <div className="mt-10">
-            <CaseStudyGrid items={featured} />
+      {/* Hero. "The Current" flow field sits behind this (phase 4). */}
+      <section aria-labelledby="hero-heading" className="relative overflow-hidden">
+        <Container className="py-section">
+          <p className="eyebrow">{settings?.descriptor ?? "Building brand ecosystems."}</p>
+          <h1 id="hero-heading" className="mt-4 max-w-[14ch] text-title-1">
+            {settings?.tagline ?? "Shaped by the current."}
+          </h1>
+          <p className="mt-6 max-w-prose text-body-l">
+            Your brand now lives in dozens of channels and a growing number of AI touchpoints. We keep every
+            expression of it coherent, so it moves with the current and stays unmistakably yours.
+          </p>
+          <div className="mt-10 flex flex-wrap gap-4">
+            <ButtonLink href="/work" size="lg">
+              See the work
+            </ButtonLink>
+            <ButtonLink href="/contact" variant="secondary" size="lg">
+              Start a project
+            </ButtonLink>
           </div>
         </Container>
+      </section>
+
+      {featured.length > 0 && (
+        <section aria-labelledby="featured-heading" className="surface-alt py-section">
+          <Container>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="eyebrow">Selected work</p>
+                <h2 id="featured-heading" className="mt-3 text-title-2">
+                  Proof in every medium
+                </h2>
+              </div>
+              <Link href="/work" className="link font-medium">
+                All work
+              </Link>
+            </div>
+            <div className="mt-12">
+              <CaseStudyGrid items={featured} />
+            </div>
+          </Container>
+        </section>
       )}
 
       {pillars.length > 0 && (
-        <Container as="section" aria-labelledby="pillars-heading" className="py-section">
-          <h2 id="pillars-heading" className="max-w-[20ch] text-step-4">
-            Human taste. AI-native systems. One brand in every medium.
-          </h2>
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
-            {pillars.map((p) => (
-              <li key={p._id} className="bg-bg p-8">
-                <h3 className="text-step-2">{p.name}</h3>
-                <p className="mt-2 text-step-1 font-medium">{p.claim}</p>
-                {p.description && <p className="mt-3 text-muted">{p.description}</p>}
-                <Link
-                  href={`/services#${p.slug}`}
-                  className="mt-4 inline-block font-medium text-accent-text underline underline-offset-4"
-                >
-                  {p.name} services
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
+        <section aria-labelledby="pillars-heading" className="py-section">
+          <Container>
+            <p className="eyebrow">What we do</p>
+            <h2 id="pillars-heading" className="mt-3 max-w-[22ch] text-title-2">
+              Human taste. AI-native systems. One brand in every medium.
+            </h2>
+            <ul className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2">
+              {pillars.map((p) => (
+                <li key={p._id} className="flex flex-col bg-bg p-8 md:p-10">
+                  <span aria-hidden="true" className="block h-1 w-10 bg-accent" />
+                  <h3 className="mt-6 text-title-4">{p.name}</h3>
+                  <p className="mt-2 text-title-6 text-heading">{p.claim}</p>
+                  {p.description && <p className="mt-3">{p.description}</p>}
+                  <Link href={`/services#${p.slug}`} className="link mt-auto pt-6 font-medium">
+                    {p.name} services
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
       )}
 
-      <Container as="section" aria-labelledby="approach-heading" className="grid gap-8 md:grid-cols-2 md:items-end">
-        <h2 id="approach-heading" className="text-step-4">
-          AI is a tool we&apos;ve mastered. It&apos;s never the hero.
-        </h2>
-        <div>
-          <p className="text-step-1 text-muted">
-            We use AI to explore further and move faster. People with taste decide what carries your name.
-          </p>
-          <Link href="/approach" className="mt-4 inline-block font-medium text-accent-text underline underline-offset-4">
-            How we work
-          </Link>
-        </div>
-      </Container>
+      <section aria-labelledby="approach-heading" className="surface-alt py-section">
+        <Container className="grid gap-8 md:grid-cols-2 md:items-end">
+          <div>
+            <p className="eyebrow">Approach</p>
+            <h2 id="approach-heading" className="mt-3 text-title-2">
+              AI is a tool we&apos;ve mastered. It&apos;s never the hero.
+            </h2>
+          </div>
+          <div>
+            <p className="text-body-l">
+              We use AI to explore further and move faster. People with taste decide what carries your name.
+            </p>
+            <Link href="/approach" className="link mt-4 inline-block font-medium">
+              How we work
+            </Link>
+          </div>
+        </Container>
+      </section>
 
-      <CtaBand />
+      <CtaBand flush />
     </>
   );
 }

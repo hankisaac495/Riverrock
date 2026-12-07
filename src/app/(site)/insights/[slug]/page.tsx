@@ -38,23 +38,23 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
   return (
     <article>
       <Container as="header" className="pt-16 pb-10 md:pt-24">
-        <p className="text-muted">
+        <p className="text-body">
           <time dateTime={article.publishedAt ?? undefined}>{formatDate(article.publishedAt)}</time>
           {article.author?.name && ` · ${article.author.name}`}
           {article.author?.role && `, ${article.author.role}`}
         </p>
-        <h1 className="mt-3 max-w-[22ch] text-step-6 leading-tight font-bold">{article.title}</h1>
-        {article.excerpt && <p className="mt-6 max-w-prose text-step-2 text-muted">{article.excerpt}</p>}
+        <h1 className="mt-3 max-w-[22ch] text-title-1">{article.title}</h1>
+        {article.excerpt && <p className="mt-6 max-w-prose text-title-4 text-body">{article.excerpt}</p>}
       </Container>
       {article.coverImage?.asset && (
         <Container>
-          <div className="relative aspect-[8/5] overflow-hidden rounded-lg bg-stone-200">
+          <div className="relative aspect-[8/5] overflow-hidden bg-bg-alt">
             <SanityImage image={article.coverImage} fill priority sizes="(min-width: 1152px) 72rem, 100vw" />
           </div>
         </Container>
       )}
       <Container className="mt-12">
-        <PortableText value={article.body} className="mx-auto max-w-prose text-step-1" />
+        <PortableText value={article.body} className="mx-auto max-w-prose text-body-l" />
       </Container>
       <CtaBand />
     </article>

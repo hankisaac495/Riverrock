@@ -5,10 +5,10 @@ import { SanityImage, type SanityImageValue } from "./SanityImage";
 const components: PortableTextComponents = {
   block: {
     normal: ({ children }) => <p>{children}</p>,
-    h2: ({ children }) => <h2 className="mt-10 text-step-3">{children}</h2>,
-    h3: ({ children }) => <h3 className="mt-8 text-step-2">{children}</h3>,
+    h2: ({ children }) => <h2 className="mt-10 text-title-3">{children}</h2>,
+    h3: ({ children }) => <h3 className="mt-8 text-title-4">{children}</h3>,
     blockquote: ({ children }) => (
-      <blockquote className="border-l-4 border-accent pl-5 text-step-1 italic">{children}</blockquote>
+      <blockquote className="border-l-4 border-accent pl-5 text-body-l italic">{children}</blockquote>
     ),
   },
   list: {
@@ -18,7 +18,7 @@ const components: PortableTextComponents = {
   marks: {
     link: ({ value, children }) => {
       const href: string = value?.href ?? "#";
-      const className = "text-accent-text underline underline-offset-4 hover:no-underline";
+      const className = "link";
       return href.startsWith("/") ? (
         <Link href={href} className={className}>
           {children}
@@ -33,8 +33,8 @@ const components: PortableTextComponents = {
   types: {
     figure: ({ value }: { value: SanityImageValue & { caption?: string | null } }) => (
       <figure className="my-8">
-        <SanityImage image={value} sizes="(min-width: 768px) 42rem, 100vw" className="h-auto w-full rounded-md" />
-        {value?.caption && <figcaption className="mt-2 text-step--1 text-muted">{value.caption}</figcaption>}
+        <SanityImage image={value} sizes="(min-width: 768px) 42rem, 100vw" className="h-auto w-full" />
+        {value?.caption && <figcaption className="mt-2 text-body-s text-body">{value.caption}</figcaption>}
       </figure>
     ),
   },

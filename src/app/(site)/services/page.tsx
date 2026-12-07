@@ -28,7 +28,7 @@ export default async function ServicesPage() {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {pillars.map((p) => (
               <li key={p._id}>
-                <a href={`#${p.slug}`} className="font-medium hover:text-accent-text">
+                <a href={`#${p.slug}`} className="font-medium hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-8">
                   {p.name}
                 </a>
               </li>
@@ -47,20 +47,20 @@ export default async function ServicesPage() {
         >
           <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
             <div>
-              <h2 id={`${p.slug}-heading`} className="text-step-5 font-bold">
+              <h2 id={`${p.slug}-heading`} className="text-title-2">
                 {p.name}
               </h2>
-              <p className="mt-3 text-step-2">{p.claim}</p>
-              {p.description && <p className="mt-4 text-muted">{p.description}</p>}
+              <p className="mt-3 text-title-5 text-heading">{p.claim}</p>
+              {p.description && <p className="mt-4 text-body">{p.description}</p>}
             </div>
             <ul className="divide-y divide-line border-y border-line">
               {p.services.map((s) => (
                 <li key={s._id} className="py-6">
-                  <h3 className="text-step-2">{s.name}</h3>
-                  {s.description && <p className="mt-2 text-muted">{s.description}</p>}
+                  <h3 className="text-title-5">{s.name}</h3>
+                  {s.description && <p className="mt-2 text-body">{s.description}</p>}
                   <Link
                     href={`/work?service=${s.slug}`}
-                    className="mt-3 inline-block font-medium text-accent-text underline underline-offset-4"
+                    className="mt-3 inline-block link font-medium"
                   >
                     Work in {s.name}
                   </Link>
@@ -68,8 +68,8 @@ export default async function ServicesPage() {
               ))}
               {p.slug === "momentum" && (
                 <li className="py-6">
-                  <h3 className="text-step-2">Long-term partnership</h3>
-                  <p className="mt-2 text-muted">
+                  <h3 className="text-title-4">Long-term partnership</h3>
+                  <p className="mt-2 text-body">
                     We stay on after launch as your brand team, so every new channel and tool starts on-brand.
                   </p>
                 </li>
@@ -79,7 +79,7 @@ export default async function ServicesPage() {
 
           {p.work.length > 0 && (
             <div className="mt-14">
-              <h3 className="text-step-1 font-semibold">{p.name} in practice</h3>
+              <h3 className="eyebrow">{p.name} in practice</h3>
               <div className="mt-6">
                 <CaseStudyGrid items={p.work} />
               </div>

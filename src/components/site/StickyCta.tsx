@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClass } from "@/components/button";
 
 /**
  * Persistent "Start a project" button on small screens, where the header
@@ -8,7 +9,7 @@ export function StickyCta({ label }: { label: string }) {
   return (
     <Link
       href="/contact"
-      className="fixed right-4 bottom-4 z-30 rounded-pill bg-fg px-5 py-3 font-medium text-bg shadow-lg sm:hidden"
+      className={buttonClass("primary", "md", "fixed right-4 bottom-4 z-30 shadow-soft sm:hidden")}
     >
       {label}
     </Link>

@@ -11,9 +11,9 @@ export function HumanAiToggle({ children }: { children: React.ReactNode }) {
   const id = useId();
 
   return (
-    <section aria-labelledby={`${id}-h`} className="rounded-lg border border-line bg-surface p-6 md:p-10">
+    <section aria-labelledby={`${id}-h`} className="border border-line bg-bg p-6 md:p-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 id={`${id}-h`} className="text-step-3">
+        <h2 id={`${id}-h`} className="text-title-3">
           Human + AI
         </h2>
         <button
@@ -27,10 +27,10 @@ export function HumanAiToggle({ children }: { children: React.ReactNode }) {
           <span>Show how the work was made</span>
           <span
             aria-hidden="true"
-            className={`relative h-7 w-12 rounded-pill transition-colors duration-(--duration-base) ${on ? "bg-accent" : "bg-stone-300"}`}
+            className={`relative h-7 w-12 rounded-full border transition-colors duration-(--duration-base) ${on ? "border-primary-brand-1 bg-primary-brand-1" : "border-field bg-primary-light-3"}`}
           >
             <span
-              className={`absolute top-1 size-5 rounded-full bg-white transition-transform duration-(--duration-base) ${on ? "translate-x-6" : "translate-x-1"}`}
+              className={`absolute top-1 size-5 rounded-full bg-primary-light-1 shadow-soft transition-transform duration-(--duration-base) ${on ? "translate-x-6" : "translate-x-1"}`}
             />
           </span>
         </button>

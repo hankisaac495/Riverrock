@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { submitContact } from "@/app/(site)/contact/actions";
+import { buttonClass } from "@/components/button";
 import { ENGAGEMENT_TYPES, HONEYPOT_FIELD, STARTED_FIELD, type ContactState } from "@/lib/contact/schema";
 
 type ServiceOption = { _id: string; name: string | null; slug: string | null };
@@ -9,7 +10,7 @@ type ServiceOption = { _id: string; name: string | null; slug: string | null };
 const initial: ContactState = { status: "idle" };
 
 const input =
-  "mt-1 block w-full min-h-11 rounded-md border border-stone-400 bg-surface px-3 py-2 aria-[invalid=true]:border-red-700";
+  "mt-1 block w-full min-h-11 border border-field bg-bg px-3 py-2 aria-[invalid=true]:border-error";
 
 export function ContactForm({ services }: { services: ServiceOption[] }) {
   const [state, action, pending] = useActionState(submitContact, initial);
@@ -28,9 +29,9 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
 
   if (state.status === "success") {
     return (
-      <div ref={statusRef} tabIndex={-1} role="status" className="rounded-lg bg-brand-soft p-8 outline-none">
-        <h2 className="text-step-3">Message received.</h2>
-        <p className="mt-3 text-step-1">{state.message}</p>
+      <div ref={statusRef} tabIndex={-1} role="status" className="border-l-4 border-accent bg-bg-alt p-8 outline-none">
+        <h2 className="text-title-3">Message received.</h2>
+        <p className="mt-3 text-body-l">{state.message}</p>
       </div>
     );
   }
@@ -42,7 +43,7 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
   return (
     <form action={action} noValidate className="space-y-8">
       {state.status === "error" && (
-        <div ref={statusRef} tabIndex={-1} role="alert" className="rounded-md border border-red-700 bg-red-50 p-4 outline-none">
+        <div ref={statusRef} tabIndex={-1} role="alert" className="border-l-4 border-error bg-bg-alt p-4 text-heading outline-none">
           {state.message}
         </div>
       )}
@@ -50,21 +51,21 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="font-medium">
-            Name <span className="text-muted">(required)</span>
+            Name <span className="text-body">(required)</span>
           </label>
           <input id="name" name="name" autoComplete="name" required defaultValue={v.name} aria-invalid={!!err.name} aria-describedby={describedBy("name")} className={input} />
-          {err.name && <p id="name-error" className="mt-1 text-red-800">{err.name}</p>}
+          {err.name && <p id="name-error" className="mt-1 text-error">{err.name}</p>}
         </div>
         <div>
           <label htmlFor="email" className="font-medium">
-            Email <span className="text-muted">(required)</span>
+            Email <span className="text-body">(required)</span>
           </label>
           <input id="email" name="email" type="email" autoComplete="email" required defaultValue={v.email} aria-invalid={!!err.email} aria-describedby={describedBy("email")} className={input} />
-          {err.email && <p id="email-error" className="mt-1 text-red-800">{err.email}</p>}
+          {err.email && <p id="email-error" className="mt-1 text-error">{err.email}</p>}
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="organization" className="font-medium">
-            Organization <span className="text-muted">(optional)</span>
+            Organization <span className="text-body">(optional)</span>
           </label>
           <input id="organization" name="organization" autoComplete="organization" defaultValue={v.organization} className={input} />
         </div>
@@ -94,14 +95,14 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
             </label>
           ))}
         </div>
-        {err.engagement && <p id="engagement-error" className="mt-1 text-red-800">{err.engagement}</p>}
+        {err.engagement && <p id="engagement-error" className="mt-1 text-error">{err.engagement}</p>}
       </fieldset>
 
       <div>
         <label htmlFor="message" className="font-medium">
-          What do you need? <span className="text-muted">(required)</span>
+          What do you need? <span className="text-body">(required)</span>
         </label>
-        <p id="message-hint" className="text-step--1 text-muted">
+        <p id="message-hint" className="text-body-s text-body">
           Where does your brand live today, and what&apos;s getting in the way?
         </p>
         <textarea
@@ -114,7 +115,7 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
           aria-describedby={["message-hint", describedBy("message")].filter(Boolean).join(" ")}
           className={input}
         />
-        {err.message && <p id="message-error" className="mt-1 text-red-800">{err.message}</p>}
+        {err.message && <p id="message-error" className="mt-1 text-error">{err.message}</p>}
       </div>
 
       {/* Spam traps: hidden from people, tempting to bots. */}
@@ -127,7 +128,7 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded-pill bg-fg px-8 py-3 font-medium text-bg transition-colors duration-(--duration-base) hover:bg-accent-text disabled:opacity-60"
+        className={buttonClass("primary", "lg")}
       >
         {pending ? "Sending…" : "Send"}
       </button>

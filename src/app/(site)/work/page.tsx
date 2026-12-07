@@ -30,7 +30,7 @@ export default async function WorkPage() {
       />
       <Container>
         {items.length === 0 ? (
-          <p className="py-16 text-step-1">Case studies are on their way.</p>
+          <p className="py-16 text-body-l">Case studies are on their way.</p>
         ) : (
           // The filters read the URL, which is only known in the browser. Until
           // then, the full list renders (also what search engines see).

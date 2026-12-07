@@ -54,23 +54,23 @@ export default function ApproachPage() {
       />
 
       <Container as="section" aria-label="Our process">
-        <ol className="space-y-px overflow-hidden rounded-lg border border-line bg-line">
+        <ol className="space-y-px overflow-hidden border border-line bg-line">
           {steps.map((step, i) => (
             <li key={step.name} className="grid gap-6 bg-bg p-8 md:grid-cols-[auto_2fr_3fr] md:gap-10">
-              <span aria-hidden="true" className="text-step-5 leading-none font-bold text-accent">
+              <span aria-hidden="true" className="text-title-2 leading-none text-accent">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div>
-                <h2 className="text-step-3">{step.name}</h2>
-                <p className="mt-3 text-muted">{step.body}</p>
+                <h2 className="text-title-3">{step.name}</h2>
+                <p className="mt-3 text-body">{step.body}</p>
               </div>
               <dl className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-md bg-surface p-4">
-                  <dt className="text-step--1 font-semibold uppercase">People</dt>
+                <div className="bg-bg p-4">
+                  <dt className="eyebrow">People</dt>
                   <dd className="mt-1">{step.human}</dd>
                 </div>
-                <div className="rounded-md bg-stone-100 p-4">
-                  <dt className="text-step--1 font-semibold uppercase">AI</dt>
+                <div className="border border-line bg-bg-alt p-4">
+                  <dt className="eyebrow">AI</dt>
                   <dd className="mt-1">{step.ai}</dd>
                 </div>
               </dl>
@@ -80,23 +80,23 @@ export default function ApproachPage() {
       </Container>
 
       <Container as="section" aria-labelledby="principles-heading" className="mt-section">
-        <h2 id="principles-heading" className="text-step-4">
+        <h2 id="principles-heading" className="text-title-2">
           What doesn&apos;t change
         </h2>
         <ul className="mt-8 grid gap-8 md:grid-cols-3">
           <li>
-            <h3 className="text-step-2">People decide</h3>
-            <p className="mt-2 text-muted">No AI output ships without a person who would sign their name to it.</p>
+            <h3 className="text-title-5">People decide</h3>
+            <p className="mt-2 text-body">No AI output ships without a person who would sign their name to it.</p>
           </li>
           <li>
-            <h3 className="text-step-2">Your data stays yours</h3>
-            <p className="mt-2 text-muted">
+            <h3 className="text-title-5">Your data stays yours</h3>
+            <p className="mt-2 text-body">
               We choose tools that keep your material private. {/* TODO(client): confirm data-handling policy */}
             </p>
           </li>
           <li>
-            <h3 className="text-step-2">Speed serves quality</h3>
-            <p className="mt-2 text-muted">Faster cycles mean more chances to get it right, never a lower bar.</p>
+            <h3 className="text-title-5">Speed serves quality</h3>
+            <p className="mt-2 text-body">Faster cycles mean more chances to get it right, never a lower bar.</p>
           </li>
         </ul>
       </Container>

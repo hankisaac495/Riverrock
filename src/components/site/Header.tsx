@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { buttonClass } from "@/components/button";
 import { getSettings } from "@/sanity/lib/data";
 import { MobileNav } from "./MobileNav";
 import { NavLink } from "./NavLink";
@@ -29,7 +30,7 @@ export async function Header() {
           <MobileNav items={items} />
           <Link
             href="/contact"
-            className="hidden rounded-pill bg-fg px-5 py-2 font-medium whitespace-nowrap text-bg transition-colors duration-(--duration-base) hover:bg-accent-text sm:inline-flex"
+            className={buttonClass("primary", "sm", "hidden sm:inline-flex")}
           >
             {ctaLabel}
           </Link>
