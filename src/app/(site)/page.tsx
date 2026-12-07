@@ -3,6 +3,7 @@ import { ButtonLink } from "@/components/ButtonLink";
 import { Container } from "@/components/Container";
 import { CtaBand } from "@/components/CtaBand";
 import { CaseStudyGrid } from "@/components/work/CaseStudyCard";
+import { CurrentHero, SettlingText } from "@/components/current/CurrentHero";
 import { getHome, getSettings } from "@/sanity/lib/data";
 
 export default async function HomePage() {
@@ -12,12 +13,11 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero. "The Current" flow field sits behind this (phase 4). */}
-      <section aria-labelledby="hero-heading" className="relative overflow-hidden">
-        <Container className="py-section">
+      <CurrentHero>
+        <Container className="py-section md:min-h-[min(48rem,85vh)] md:content-center">
           <p className="eyebrow">{settings?.descriptor ?? "Building brand ecosystems."}</p>
           <h1 id="hero-heading" className="mt-4 max-w-[14ch] text-title-1">
-            {settings?.tagline ?? "Shaped by the current."}
+            <SettlingText text={settings?.tagline ?? "Shaped by the current."} />
           </h1>
           <p className="mt-6 max-w-prose text-body-l">
             Your brand now lives in dozens of channels and a growing number of AI touchpoints. We keep every
@@ -32,7 +32,7 @@ export default async function HomePage() {
             </ButtonLink>
           </div>
         </Container>
-      </section>
+      </CurrentHero>
 
       {featured.length > 0 && (
         <section aria-labelledby="featured-heading" className="surface-alt py-section">

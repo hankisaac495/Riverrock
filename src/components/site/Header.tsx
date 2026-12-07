@@ -16,7 +16,7 @@ export async function Header() {
       <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-gutter py-3">
         <Link href="/" className="flex min-h-11 items-center gap-3 font-semibold">
           <Logo className="size-10 shrink-0" title="" />
-          <span>River Rock Creative</span>
+          <span className="whitespace-nowrap max-[380px]:text-body-s">River Rock Creative</span>
         </Link>
 
         <nav aria-label="Main" className="flex items-center gap-2 sm:gap-6">
@@ -30,7 +30,7 @@ export async function Header() {
           <MobileNav items={items} />
           <Link
             href="/contact"
-            className={buttonClass("primary", "sm", "hidden sm:inline-flex")}
+            className={buttonClass("primary", "sm", "max-sm:hidden")}
           >
             {ctaLabel}
           </Link>
