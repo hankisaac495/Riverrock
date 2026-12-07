@@ -123,9 +123,13 @@
   }
 }
 
-/* The canvas fades in over the riverbed once it starts. */
+/* The canvas starts from the riverbed's exact drawing and cross-fades with it. */
 .current-canvas {
   animation: fade-in 1.6s var(--ease-current) both;
+}
+.current-backdrop:has(.current-canvas) .riverbed {
+  opacity: 0;
+  transition: opacity 1.6s var(--ease-current);
 }
 @keyframes fade-in {
   from {

@@ -1,62 +1,46 @@
-import { flowAngle, seeded } from "./flowField";
+import { FIELD_H, FIELD_W, FIELD_X0, FIELD_X1, LINE_STEP, lineY, makeLines } from "./flowField";
 
-// Riverbed: streamlines of the flow field, computed once at build time and
-// rendered as plain SVG. Works with no JavaScript and with reduced motion.
+// Riverbed: the current at rest, computed at build time and rendered as plain
+// SVG. It is what visitors see without JavaScript or with reduced motion, and
+// the live canvas starts from exactly this drawing.
 
-const W = 1600;
-const H = 900;
-const LINES = 64;
-const STEPS = 150;
-const STEP = 7;
-
-type Line = { d: string; width: number; opacity: number; green: boolean; delay: number };
-
-function buildLines(): Line[] {
-  const rnd = seeded(7919);
-  const lines: Line[] = [];
-  for (let i = 0; i < LINES; i++) {
-    let x = -100 + rnd() * (W * 0.9);
-    let y = rnd() * H;
-    let d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
-    for (let k = 0; k < STEPS; k++) {
-      const a = flowAngle(x, y);
-      x += Math.cos(a) * STEP;
-      y += Math.sin(a) * STEP;
-      d += `L${x.toFixed(1)} ${y.toFixed(1)}`;
-      if (x > W + 50 || y < -50 || y > H + 50) break;
-    }
-    lines.push({
-      d,
-      width: 0.6 + rnd() * 2.2,
-      opacity: 0.12 + rnd() * 0.4,
-      green: rnd() < 0.3,
-      delay: Math.round(rnd() * 900),
-    });
+function smoothPath(points: [number, number][]): string {
+  const f = (n: number) => n.toFixed(1);
+  let d = `M${f(points[0][0])} ${f(points[0][1])}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x, y] = points[i];
+    const [nx, ny] = points[i + 1];
+    d += `Q${f(x)} ${f(y)} ${f((x + nx) / 2)} ${f((y + ny) / 2)}`;
   }
-  return lines;
+  const [lx, ly] = points[points.length - 1];
+  return d + `L${f(lx)} ${f(ly)}`;
 }
 
-const lines = buildLines();
+const paths = makeLines().map((line, i) => {
+  const points: [number, number][] = [];
+  for (let x = FIELD_X0; x <= FIELD_X1; x += LINE_STEP) points.push([x, lineY(line, x, 0)]);
+  return { line, d: smoothPath(points), delay: (i * 37) % 900 };
+});
 
 export function Riverbed({ className = "" }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox={`0 0 ${W} ${H}`}
+      viewBox={`0 0 ${FIELD_W} ${FIELD_H}`}
       preserveAspectRatio="xMidYMid slice"
       className={`riverbed ${className}`}
     >
-      {lines.map((l, i) => (
+      {paths.map(({ line, d, delay }, i) => (
         <path
           key={i}
-          d={l.d}
+          d={d}
           pathLength={1}
           fill="none"
-          stroke={l.green ? "var(--color-primary-dark-1)" : "var(--color-primary-brand-1)"}
-          strokeWidth={l.width}
+          stroke={line.accent ? "var(--color-primary-brand-1)" : "var(--color-primary-dark-1)"}
+          strokeWidth={line.width}
           strokeLinecap="round"
-          opacity={l.green ? l.opacity * 0.5 : l.opacity}
-          style={{ animationDelay: `${l.delay}ms` }}
+          opacity={line.alpha}
+          style={{ animationDelay: `${delay}ms` }}
         />
       ))}
     </svg>

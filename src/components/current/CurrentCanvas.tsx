@@ -1,17 +1,27 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { flowAngle, seeded } from "./flowField";
-
-/** Wrap an angle difference into [-π, π]. */
-const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
+import { FIELD_H, FIELD_W, FIELD_X0, FIELD_X1, LINE_STEP, lineY, makeLines } from "./flowField";
 
 /**
- * The live current: particles riding the flow field, leaving short trails.
- * - Bends around the cursor (a soft eddy).
- * - Scrolling quickens the flow.
- * - Pauses off-screen and in background tabs. Never mounted with reduced motion.
+ * The live current: long lines that flow and bend, and part around the cursor
+ * like water around a finger drawn through it.
+ *
+ * - Resting on the hero, the cursor holds a small parting open. Moving it
+ *   widens the parting, which then closes slowly behind it.
+ * - The parting stretches downstream (to the right), like a wake.
+ * - Lines are pushed apart without ever being pushed across each other.
+ * - Scrolling quickens the flow. Pauses off-screen and in background tabs.
+ *   Never mounted with reduced motion.
  */
+
+// Parting shape, in field units.
+const PART_HEIGHT = 95; // how far above and below the cursor lines are moved
+const WAKE_UPSTREAM = 170;
+const WAKE_DOWNSTREAM = 420;
+// Strongest push. Must stay below ~2.2 × PART_HEIGHT so lines never cross.
+const PART_MAX = 190;
+
 export default function CurrentCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -24,25 +34,14 @@ export default function CurrentCanvas() {
     const orangeColor = css.getPropertyValue("--color-primary-brand-1").trim() || "#e15929";
     const greenColor = css.getPropertyValue("--color-primary-dark-1").trim() || "#2a462b";
 
-    // Field coordinates match the SVG riverbed (1600x900, "slice" fit).
-    const FW = 1600;
-    const FH = 900;
+    const lines = makeLines();
+    let step = LINE_STEP;
+    const maxPoints = Math.ceil((FIELD_X1 - FIELD_X0) / LINE_STEP) + 2;
+    const xs = new Float32Array(maxPoints);
+    const ys = new Float32Array(maxPoints);
+
     let w = 0, h = 0, scale = 1, ox = 0, oy = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const rnd = seeded(104729);
-    type P = { x: number; y: number; age: number; life: number; green: boolean };
-    let particles: P[] = [];
-    const spawn = (p?: P): P => {
-      const q = p ?? ({} as P);
-      q.x = -50 + rnd() * FW * 0.95;
-      q.y = rnd() * FH;
-      q.age = 0;
-      q.life = 120 + rnd() * 220;
-      q.green = rnd() < 0.25;
-      return q;
-    };
-
     function resize() {
       const r = canvas!.getBoundingClientRect();
       w = r.width;
@@ -50,23 +49,30 @@ export default function CurrentCanvas() {
       canvas!.width = Math.round(w * dpr);
       canvas!.height = Math.round(h * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      scale = Math.max(w / FW, h / FH);
-      ox = (w - FW * scale) / 2;
-      oy = (h - FH * scale) / 2;
-      const count = Math.round(Math.min(700, Math.max(160, (w * h) / 1600)));
-      particles = Array.from({ length: count }, () => spawn());
-      particles.forEach((p) => (p.age = rnd() * p.life)); // stagger
+      scale = Math.max(w / FIELD_W, h / FIELD_H);
+      ox = (w - FIELD_W * scale) / 2;
+      oy = (h - FIELD_H * scale) / 2;
     }
 
-    // Pointer, in field coordinates. Eased so the eddy glides.
-    const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+    // Pointer in field coordinates. The parting follows it with a lag, so it glides.
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false, placed: false };
+    let travel = 0; // eased pointer speed, field units per frame
+    let strength = 0; // 0 = closed, 1 = fully parted
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
       pointer.tx = (e.clientX - r.left - ox) / scale;
       pointer.ty = (e.clientY - r.top - oy) / scale;
+      if (!pointer.placed) {
+        pointer.x = pointer.tx;
+        pointer.y = pointer.ty;
+        pointer.placed = true;
+      }
       pointer.active = true;
     };
     const onLeave = () => (pointer.active = false);
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") pointer.active = false;
+    };
 
     let scrollBoost = 0;
     let lastScroll = window.scrollY;
@@ -76,87 +82,87 @@ export default function CurrentCanvas() {
       scrollBoost = Math.min(3, scrollBoost + dy * 0.02);
     };
 
-    const LEVELS = 3;
-    const buckets: number[][] = Array.from({ length: LEVELS * 2 }, () => []);
-    let lastFrame = performance.now();
-    let slowFrames = 0;
-
     let raf = 0;
     let running = false;
     let t = 0;
+    let lastFrame = performance.now();
+    let slowFrames = 0;
 
-    function frame() {
+    function frame(now: number) {
       raf = requestAnimationFrame(frame);
-      t += 0.016 * (1 + scrollBoost);
-      scrollBoost *= 0.94;
-      pointer.x += (pointer.tx - pointer.x) * 0.08;
-      pointer.y += (pointer.ty - pointer.y) * 0.08;
-
-      // Fade old trails toward transparent.
-      ctx!.globalCompositeOperation = "destination-out";
-      ctx!.fillStyle = "rgba(0,0,0,0.07)";
-      ctx!.fillRect(0, 0, w, h);
-      ctx!.globalCompositeOperation = "source-over";
-      ctx!.lineCap = "round";
-
-      const speed = 1.6 * (1 + scrollBoost * 0.8);
-      const R = 220;
-      // Batched drawing: particles are grouped into a few color/alpha
-      // buckets and each bucket is stroked once per frame (6 draw calls,
-      // not one per particle).
-      for (const b of buckets) b.length = 0;
-      for (const p of particles) {
-        let a = flowAngle(p.x, p.y, t);
-        if (pointer.active) {
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
-          const d = Math.hypot(dx, dy);
-          if (d < R && d > 0.001) {
-            // Flow parts around the cursor like water around a stone: steer
-            // toward whichever tangent is closer to the current heading.
-            const radial = Math.atan2(dy, dx);
-            const d1 = wrap(radial + Math.PI / 2 - a);
-            const d2 = wrap(radial - Math.PI / 2 - a);
-            const k = (1 - d / R) ** 1.5;
-            a += (Math.abs(d1) < Math.abs(d2) ? d1 : d2) * k * 0.9;
-          }
-        }
-        const nx = p.x + Math.cos(a) * speed;
-        const ny = p.y + Math.sin(a) * speed;
-        const fade = Math.sin((p.age / p.life) * Math.PI); // in and out
-        const level = Math.min(LEVELS - 1, Math.floor(fade * LEVELS));
-        buckets[(p.green ? LEVELS : 0) + level].push(ox + p.x * scale, oy + p.y * scale, ox + nx * scale, oy + ny * scale);
-        p.x = nx;
-        p.y = ny;
-        p.age++;
-        if (p.age > p.life || p.x > FW + 60 || p.y < -60 || p.y > FH + 60) spawn(p);
-      }
-      for (let i = 0; i < buckets.length; i++) {
-        const seg = buckets[i];
-        if (!seg.length) continue;
-        const green = i >= LEVELS;
-        const level = (i % LEVELS) + 1;
-        ctx!.strokeStyle = green ? greenColor : orangeColor;
-        ctx!.globalAlpha = (green ? 0.35 : 0.6) * (level / LEVELS);
-        ctx!.lineWidth = green ? 1 : 1.6;
-        ctx!.beginPath();
-        for (let j = 0; j < seg.length; j += 4) {
-          ctx!.moveTo(seg[j], seg[j + 1]);
-          ctx!.lineTo(seg[j + 2], seg[j + 3]);
-        }
-        ctx!.stroke();
-      }
-
-      // Adaptive quality: on a slow device, shed particles until frames fit.
-      const now = performance.now();
-      const dt = now - lastFrame;
+      const dt = Math.min(50, now - lastFrame);
       lastFrame = now;
-      slowFrames = dt > 24 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-      if (slowFrames > 20 && particles.length > 80) {
-        particles.length = Math.round(particles.length * 0.75);
-        slowFrames = 0;
+      t += (dt / 1000) * (1 + scrollBoost);
+      scrollBoost *= 0.94;
+
+      // Ease the parting toward the pointer and track how fast it moves.
+      const px0 = pointer.x;
+      const py0 = pointer.y;
+      pointer.x += (pointer.tx - pointer.x) * 0.12;
+      pointer.y += (pointer.ty - pointer.y) * 0.12;
+      travel += (Math.hypot(pointer.x - px0, pointer.y - py0) - travel) * 0.1;
+      const target = pointer.active ? Math.min(1, 0.5 + travel * 0.05) : 0;
+      strength += (target - strength) * (target > strength ? 0.1 : 0.025);
+      const push = PART_MAX * strength;
+      const parting = push > 0.5;
+
+      ctx!.clearRect(0, 0, w, h);
+      ctx!.lineCap = "round";
+      ctx!.lineJoin = "round";
+      const count = Math.ceil((FIELD_X1 - FIELD_X0) / step) + 1;
+
+      for (const line of lines) {
+        for (let j = 0; j < count; j++) {
+          const x = Math.min(FIELD_X1, FIELD_X0 + j * step);
+          let y = lineY(line, x, t);
+          if (parting) {
+            const dx = x - pointer.x;
+            const sx = dx > 0 ? WAKE_DOWNSTREAM : WAKE_UPSTREAM;
+            const g = Math.exp(-(dx * dx) / (2 * sx * sx));
+            if (g > 0.003) {
+              const u = (y - pointer.y) / PART_HEIGHT;
+              y += push * g * u * Math.exp(-(u * u) / 2);
+            }
+          }
+          xs[j] = ox + x * scale;
+          ys[j] = oy + y * scale;
+        }
+
+        ctx!.beginPath();
+        ctx!.moveTo(xs[0], ys[0]);
+        for (let j = 1; j < count - 1; j++) {
+          ctx!.quadraticCurveTo(xs[j], ys[j], (xs[j] + xs[j + 1]) / 2, (ys[j] + ys[j + 1]) / 2);
+        }
+        ctx!.lineTo(xs[count - 1], ys[count - 1]);
+        ctx!.strokeStyle = line.accent ? orangeColor : greenColor;
+        ctx!.globalAlpha = line.alpha;
+        ctx!.lineWidth = line.width;
+        ctx!.stroke();
+
+        // A glint of light carried along some orange lines, showing which
+        // way the current runs.
+        if (line.glint) {
+          const span = FIELD_X1 - FIELD_X0 + 600;
+          const gx = ox + (FIELD_X0 - 300 + ((t * 150 + line.phase * 400) % span)) * scale;
+          const half = 110 * scale;
+          const grad = ctx!.createLinearGradient(gx - half, 0, gx + half, 0);
+          grad.addColorStop(0, "rgba(225,89,41,0)");
+          grad.addColorStop(0.5, orangeColor);
+          grad.addColorStop(1, "rgba(225,89,41,0)");
+          ctx!.strokeStyle = grad;
+          ctx!.globalAlpha = 0.9;
+          ctx!.lineWidth = line.width + 0.8;
+          ctx!.stroke();
+        }
       }
       ctx!.globalAlpha = 1;
+
+      // Adaptive quality: on a slow device, sample the lines more coarsely.
+      slowFrames = dt > 24 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames > 20 && step < 40) {
+        step = Math.min(40, step * 1.4);
+        slowFrames = 0;
+      }
     }
 
     const start = () => {
@@ -183,6 +189,7 @@ export default function CurrentCanvas() {
     ro.observe(canvas);
     io.observe(canvas);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
@@ -193,6 +200,7 @@ export default function CurrentCanvas() {
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
       document.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);

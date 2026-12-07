@@ -2,8 +2,8 @@ import { CurrentLayer } from "./CurrentLayer";
 import { Riverbed } from "./Riverbed";
 
 /**
- * "The Current": the home hero. A riverbed of flow lines (static SVG, the
- * fallback) with a live current of particles on top (lazy canvas). The
+ * "The Current": the home hero. A riverbed of long flowing lines (static SVG,
+ * the fallback) that comes alive once the lazy canvas takes over. The
  * headline drifts and settles into place.
  */
 export function CurrentHero({ children }: { children: React.ReactNode }) {
