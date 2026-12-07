@@ -1,11 +1,16 @@
-import { FIELD_H, FIELD_W, FIELD_X0, FIELD_X1, LINE_STEP, lineY, makeLines } from "./flowField";
+import { FIELD_H, FIELD_W, FIELD_X0, FIELD_X1, lineY, makeLines } from "./flowField";
 
 // Riverbed: the current at rest, computed at build time and rendered as plain
 // SVG. It is what visitors see without JavaScript or with reduced motion, and
 // the live canvas starts from exactly this drawing.
+//
+// It samples more coarsely than the canvas (every 48 units, whole numbers):
+// the smoothed curve stays within 0.7 units of the true line (under a pixel),
+// and the page's HTML is about four times lighter.
+const RIVERBED_STEP = 48;
 
 function smoothPath(points: [number, number][]): string {
-  const f = (n: number) => n.toFixed(1);
+  const f = (n: number) => Math.round(n).toString();
   let d = `M${f(points[0][0])} ${f(points[0][1])}`;
   for (let i = 1; i < points.length - 1; i++) {
     const [x, y] = points[i];
@@ -18,7 +23,7 @@ function smoothPath(points: [number, number][]): string {
 
 const paths = makeLines().map((line, i) => {
   const points: [number, number][] = [];
-  for (let x = FIELD_X0; x <= FIELD_X1; x += LINE_STEP) points.push([x, lineY(line, x, 0)]);
+  for (let x = FIELD_X0; x <= FIELD_X1; x += RIVERBED_STEP) points.push([x, lineY(line, x, 0)]);
   return { line, d: smoothPath(points), delay: (i * 37) % 900 };
 });
 

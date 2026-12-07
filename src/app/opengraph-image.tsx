@@ -12,6 +12,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const font = (file: string) => readFile(join(process.cwd(), "src/app/_og", file));
+const [semibold, medium] = await Promise.all([font("Barlow-SemiBold.ttf"), font("Barlow-Medium.ttf")]);
 
 // The current, as a few long bends (same feel as the home hero).
 const lines = Array.from({ length: 14 }, (_, i) => {
@@ -21,7 +22,7 @@ const lines = Array.from({ length: 14 }, (_, i) => {
 });
 
 export default async function Image() {
-  const [semibold, medium, settings] = await Promise.all([font("Barlow-SemiBold.ttf"), font("Barlow-Medium.ttf"), getSettings()]);
+  const settings = await getSettings();
   // One sentence per line, as on the home page.
   const headline = (settings?.tagline || "Shaped by the current. Positioned to endure.").split(/(?<=[.!?])\s+/);
   const descriptor = (settings?.descriptor || "Building brand ecosystems.").replace(/\.$/, "");
