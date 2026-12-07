@@ -1,49 +1,91 @@
-// Scaffold placeholder: proves the token system, Barlow and the brand color
-// are wired up. Phase 3 builds the real home page.
+import Link from "next/link";
+import { ButtonLink } from "@/components/ButtonLink";
+import { Container } from "@/components/Container";
+import { CtaBand } from "@/components/CtaBand";
+import { CaseStudyGrid } from "@/components/work/CaseStudyCard";
+import { getHome, getSettings } from "@/sanity/lib/data";
 
-const swatches = [
-  { name: "brand", className: "bg-brand" },
-  { name: "brand-strong", className: "bg-brand-strong" },
-  { name: "brand-soft", className: "bg-brand-soft" },
-  { name: "river", className: "bg-river" },
-  { name: "stone-900", className: "bg-stone-900" },
-  { name: "stone-200", className: "bg-stone-200" },
-];
+export default async function HomePage() {
+  const [settings, home] = await Promise.all([getSettings(), getHome()]);
+  const featured = home?.featured ?? [];
+  const pillars = home?.pillars ?? [];
 
-export default function Home() {
   return (
-    <div className="mx-auto max-w-content px-gutter">
-      <section className="py-section">
-        <p className="text-step-0 font-medium tracking-wide text-accent-text uppercase">
-          Building brand ecosystems
+    <>
+      {/* Hero. Phase 4 adds "The Current" generative flow field behind this. */}
+      <Container as="section" aria-labelledby="hero-heading" className="py-section">
+        <p className="font-medium tracking-wide text-accent-text uppercase">
+          {settings?.descriptor ?? "Building brand ecosystems."}
         </p>
-        <h1 className="mt-4 max-w-[14ch] text-step-7 leading-tight font-bold">Shaped by the current.</h1>
+        <h1 id="hero-heading" className="mt-4 max-w-[14ch] text-step-7 leading-tight font-bold">
+          {settings?.tagline ?? "Shaped by the current."}
+        </h1>
         <p className="mt-6 max-w-prose text-step-1 text-muted">
-          Your brand lives in dozens of channels now, and more AI touchpoints every month. We keep every
-          expression of it coherent, so it can move with the current without losing its shape.
+          Your brand now lives in dozens of channels and a growing number of AI touchpoints. We keep every
+          expression of it coherent, so it moves with the current and stays unmistakably yours.
         </p>
-      </section>
-
-      <section aria-labelledby="tokens-heading" className="border-t border-line py-12">
-        <h2 id="tokens-heading" className="text-step-2">
-          Design tokens (scaffold check)
-        </h2>
-        <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {swatches.map((s) => (
-            <li key={s.name}>
-              <div className={`h-20 rounded-md border border-line ${s.className}`} />
-              <p className="mt-2 text-step--1 text-muted">{s.name}</p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-10 space-y-2">
-          {/* Class names are written out in full so Tailwind can find them. */}
-          <p className="text-step-6 leading-tight font-bold">Barlow bold, step 6: One brand.</p>
-          <p className="text-step-4 leading-snug font-semibold">Barlow semibold, step 4: Every medium.</p>
-          <p className="text-step-2 font-medium">Barlow medium, step 2: Shaped by the current.</p>
-          <p className="text-step-0">Barlow regular, step 0: Confident, plain-spoken, warm.</p>
+        <div className="mt-10 flex flex-wrap gap-4">
+          <ButtonLink href="/work">See the work</ButtonLink>
+          <ButtonLink href="/contact" variant="secondary">
+            Start a project
+          </ButtonLink>
         </div>
-      </section>
-    </div>
+      </Container>
+
+      {featured.length > 0 && (
+        <Container as="section" aria-labelledby="featured-heading" className="py-12">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="featured-heading" className="text-step-4">
+              Selected work
+            </h2>
+            <Link href="/work" className="font-medium text-accent-text underline underline-offset-4">
+              All work
+            </Link>
+          </div>
+          <div className="mt-10">
+            <CaseStudyGrid items={featured} />
+          </div>
+        </Container>
+      )}
+
+      {pillars.length > 0 && (
+        <Container as="section" aria-labelledby="pillars-heading" className="py-section">
+          <h2 id="pillars-heading" className="max-w-[20ch] text-step-4">
+            Human taste. AI-native systems. One brand in every medium.
+          </h2>
+          <ul className="mt-12 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
+            {pillars.map((p) => (
+              <li key={p._id} className="bg-bg p-8">
+                <h3 className="text-step-2">{p.name}</h3>
+                <p className="mt-2 text-step-1 font-medium">{p.claim}</p>
+                {p.description && <p className="mt-3 text-muted">{p.description}</p>}
+                <Link
+                  href={`/services#${p.slug}`}
+                  className="mt-4 inline-block font-medium text-accent-text underline underline-offset-4"
+                >
+                  {p.name} services
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      )}
+
+      <Container as="section" aria-labelledby="approach-heading" className="grid gap-8 md:grid-cols-2 md:items-end">
+        <h2 id="approach-heading" className="text-step-4">
+          AI is a tool we&apos;ve mastered. It&apos;s never the hero.
+        </h2>
+        <div>
+          <p className="text-step-1 text-muted">
+            We use AI to explore further and move faster. People with taste decide what carries your name.
+          </p>
+          <Link href="/approach" className="mt-4 inline-block font-medium text-accent-text underline underline-offset-4">
+            How we work
+          </Link>
+        </div>
+      </Container>
+
+      <CtaBand />
+    </>
   );
 }

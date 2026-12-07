@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Container } from "@/components/Container";
+import { CtaBand } from "@/components/CtaBand";
+import { PageHeader } from "@/components/PageHeader";
+import { SanityImage } from "@/components/SanityImage";
+import { formatDate } from "@/lib/format";
+import { getArticles } from "@/sanity/lib/data";
+
+// Reachable by URL even while hidden from the nav (Site settings → Show
+// Insights), so articles can be reviewed before launch.
+export const metadata: Metadata = {
+  title: "Insights",
+  description: "Notes on cross-media branding and design in the age of AI.",
+};
+
+export default async function InsightsPage() {
+  const articles = await getArticles();
+
+  return (
+    <>
+      <PageHeader eyebrow="Insights" title="Notes from the current." />
+      <Container>
+        {articles.length === 0 ? (
+          <p className="py-16 text-step-1">First articles coming soon.</p>
+        ) : (
+          <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {articles.map((a) => (
+              <li key={a._id}>
+                <article className="group relative">
+                  <div className="relative aspect-[8/5] overflow-hidden rounded-md bg-stone-200">
+                    <SanityImage image={a.coverImage} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+                  </div>
+                  <p className="mt-4 text-step--1 text-muted">
+                    <time dateTime={a.publishedAt ?? undefined}>{formatDate(a.publishedAt)}</time>
+                    {a.author?.name && ` · ${a.author.name}`}
+                  </p>
+                  <h2 className="mt-1 text-step-2">
+                    <Link href={`/insights/${a.slug}`} className="after:absolute after:inset-0 hover:text-accent-text">
+                      {a.title}
+                    </Link>
+                  </h2>
+                  {a.excerpt && <p className="mt-2 text-muted">{a.excerpt}</p>}
+                </article>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Container>
+      <CtaBand />
+    </>
+  );
+}

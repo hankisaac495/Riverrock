@@ -1,7 +1,12 @@
-/** River Rock Creative mark (from RRC-logo-2024.svg). */
+/**
+ * River Rock Creative mark (from RRC-logo-2024.svg).
+ * Pass title="" when the name is already written next to it: the mark is
+ * then hidden from screen readers instead of being announced twice.
+ */
 export function Logo({ className, title = "River Rock Creative" }: { className?: string; title?: string }) {
+  const a11y = title ? { role: "img", "aria-label": title } : { "aria-hidden": true as const };
   return (
-    <svg viewBox="0 0 300 300" className={className} role="img" aria-label={title}>
+    <svg viewBox="0 0 300 300" className={className} {...a11y}>
       <rect width="300" height="300" fill="var(--color-brand)" />
       <g fill="#fff">
         <path d="M139.69 184.85c0-9.19 3.41-17.98 9.63-24.75l27.62-30.11c3.11-3.39 3.93-8.33 2.07-12.54-1.85-4.21-6.03-6.96-10.63-6.96H116.7v74.37c0 8.04 1.56 15.85 4.67 23.21 3 7.1 7.29 13.48 12.77 18.95 5.47 5.47 11.84 9.74 18.95 12.74 7.36 3.11 15.16 4.66 23.21 4.66h61.28v-22.99h-61.28c-20.2 0-36.61-16.38-36.61-36.57z" />

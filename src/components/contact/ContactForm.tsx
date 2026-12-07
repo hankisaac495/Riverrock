@@ -1,0 +1,136 @@
+"use client";
+
+import { useActionState, useEffect, useRef } from "react";
+import { submitContact } from "@/app/(site)/contact/actions";
+import { ENGAGEMENT_TYPES, HONEYPOT_FIELD, STARTED_FIELD, type ContactState } from "@/lib/contact/schema";
+
+type ServiceOption = { _id: string; name: string | null; slug: string | null };
+
+const initial: ContactState = { status: "idle" };
+
+const input =
+  "mt-1 block w-full min-h-11 rounded-md border border-stone-400 bg-surface px-3 py-2 aria-[invalid=true]:border-red-700";
+
+export function ContactForm({ services }: { services: ServiceOption[] }) {
+  const [state, action, pending] = useActionState(submitContact, initial);
+  const statusRef = useRef<HTMLDivElement>(null);
+  const startedRef = useRef<HTMLInputElement>(null);
+
+  // Timestamp for the bot check, written once the form is on screen.
+  useEffect(() => {
+    if (startedRef.current && !startedRef.current.value) startedRef.current.value = String(Date.now());
+  }, []);
+
+  // Move focus to the result so screen reader and keyboard users hear it.
+  useEffect(() => {
+    if (state.status !== "idle") statusRef.current?.focus();
+  }, [state]);
+
+  if (state.status === "success") {
+    return (
+      <div ref={statusRef} tabIndex={-1} role="status" className="rounded-lg bg-brand-soft p-8 outline-none">
+        <h2 className="text-step-3">Message received.</h2>
+        <p className="mt-3 text-step-1">{state.message}</p>
+      </div>
+    );
+  }
+
+  const v = state.values ?? {};
+  const err = state.errors ?? {};
+  const describedBy = (field: string) => (err[field as keyof typeof err] ? `${field}-error` : undefined);
+
+  return (
+    <form action={action} noValidate className="space-y-8">
+      {state.status === "error" && (
+        <div ref={statusRef} tabIndex={-1} role="alert" className="rounded-md border border-red-700 bg-red-50 p-4 outline-none">
+          {state.message}
+        </div>
+      )}
+
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label htmlFor="name" className="font-medium">
+            Name <span className="text-muted">(required)</span>
+          </label>
+          <input id="name" name="name" autoComplete="name" required defaultValue={v.name} aria-invalid={!!err.name} aria-describedby={describedBy("name")} className={input} />
+          {err.name && <p id="name-error" className="mt-1 text-red-800">{err.name}</p>}
+        </div>
+        <div>
+          <label htmlFor="email" className="font-medium">
+            Email <span className="text-muted">(required)</span>
+          </label>
+          <input id="email" name="email" type="email" autoComplete="email" required defaultValue={v.email} aria-invalid={!!err.email} aria-describedby={describedBy("email")} className={input} />
+          {err.email && <p id="email-error" className="mt-1 text-red-800">{err.email}</p>}
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="organization" className="font-medium">
+            Organization <span className="text-muted">(optional)</span>
+          </label>
+          <input id="organization" name="organization" autoComplete="organization" defaultValue={v.organization} className={input} />
+        </div>
+      </div>
+
+      {services.length > 0 && (
+        <fieldset>
+          <legend className="font-medium">Which services interest you?</legend>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {services.map((s) => (
+              <label key={s._id} className="flex min-h-11 items-center gap-3">
+                <input type="checkbox" name="services" value={s.name ?? ""} defaultChecked={v.services?.includes(s.name ?? "")} className="size-5 accent-(--color-accent)" />
+                {s.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      <fieldset aria-describedby={describedBy("engagement")}>
+        <legend className="font-medium">What are you looking for?</legend>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:gap-8">
+          {ENGAGEMENT_TYPES.map((t) => (
+            <label key={t.value} className="flex min-h-11 items-center gap-3">
+              <input type="radio" name="engagement" value={t.value} defaultChecked={v.engagement === t.value} className="size-5 accent-(--color-accent)" />
+              {t.label}
+            </label>
+          ))}
+        </div>
+        {err.engagement && <p id="engagement-error" className="mt-1 text-red-800">{err.engagement}</p>}
+      </fieldset>
+
+      <div>
+        <label htmlFor="message" className="font-medium">
+          What do you need? <span className="text-muted">(required)</span>
+        </label>
+        <p id="message-hint" className="text-step--1 text-muted">
+          Where does your brand live today, and what&apos;s getting in the way?
+        </p>
+        <textarea
+          id="message"
+          name="message"
+          rows={6}
+          required
+          defaultValue={v.message}
+          aria-invalid={!!err.message}
+          aria-describedby={["message-hint", describedBy("message")].filter(Boolean).join(" ")}
+          className={input}
+        />
+        {err.message && <p id="message-error" className="mt-1 text-red-800">{err.message}</p>}
+      </div>
+
+      {/* Spam traps: hidden from people, tempting to bots. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor={HONEYPOT_FIELD}>Leave this empty</label>
+        <input id={HONEYPOT_FIELD} name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" />
+      </div>
+      <input ref={startedRef} type="hidden" name={STARTED_FIELD} defaultValue="" />
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="min-h-11 rounded-pill bg-fg px-8 py-3 font-medium text-bg transition-colors duration-(--duration-base) hover:bg-accent-text disabled:opacity-60"
+      >
+        {pending ? "Sending…" : "Send"}
+      </button>
+    </form>
+  );
+}

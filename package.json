@@ -13,6 +13,7 @@
     "check:live": "node --env-file-if-exists=.env.local scripts/check-live.ts"
   },
   "dependencies": {
+    "@portabletext/react": "^8.0.2",
     "@sanity/client": "^8.18.0",
     "@sanity/icons": "^5.4.0",
     "@sanity/image-url": "^2.2.0",
