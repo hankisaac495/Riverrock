@@ -3,9 +3,9 @@ import { defineField, defineType } from "sanity";
 /**
  * Video with a required still fallback.
  *
- * TODO(client): pick the video host. The brief suggests Mux (adaptive
- * streaming); swapping `url` for a Mux asset field later keeps the rest of
- * this shape (poster, caption) unchanged.
+ * Host-agnostic: any HLS stream (.m3u8) or MP4 URL. The player streams HLS
+ * in every browser (components/case-study/VideoPlayer.tsx).
+ * TODO(client): pick the video host (Mux suggested).
  */
 export const video = defineType({
   name: "video",
@@ -16,7 +16,8 @@ export const video = defineType({
       name: "url",
       title: "Video URL",
       type: "url",
-      description: "An HLS stream (.m3u8) or MP4 file.",
+      description:
+        "Best: a streaming link ending in .m3u8 (Mux: https://stream.mux.com/PLAYBACK_ID.m3u8; Cloudflare Stream, Bunny and Vimeo give one too). An MP4 file also works.",
       validation: (rule) => rule.required().uri({ scheme: ["https"] }),
     }),
     defineField({

@@ -10,12 +10,15 @@ export type VideoValue = {
   poster: SanityImageValue;
 } | null;
 
+const isHls = (url: string) => /\.m3u8(\?|$)/i.test(url);
+
 /**
  * Muted loops autoplay only when the visitor hasn't asked for reduced motion.
  * Otherwise the still image shows, with controls to play on demand.
  *
- * TODO(phase 4/5): HLS (.m3u8) plays natively in Safari only; add hls.js or
- * Mux Player once the video host is chosen.
+ * Plays MP4 files and HLS streams (.m3u8: Mux, Cloudflare Stream, Bunny,
+ * Vimeo). Safari plays HLS itself; elsewhere hls.js (light build) is loaded
+ * on demand, only once the video is near the screen.
  */
 export function VideoPlayer({
   video,
@@ -46,6 +49,42 @@ export function VideoPlayer({
     else el.play().catch(() => {});
   }, [reducedMotion, video?.loop]);
 
+  // HLS sources are attached in the browser: natively in Safari, otherwise
+  // with hls.js once the video comes near the screen.
+  const url = video?.url;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !url || !isHls(url)) return;
+    if (el.canPlayType("application/vnd.apple.mpegurl")) {
+      el.src = url;
+      return;
+    }
+    let destroyed = false;
+    let hls: { destroy(): void } | undefined;
+    const io = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const { default: Hls } = await import("hls.js/light");
+        if (destroyed || !Hls.isSupported()) return;
+        const instance = new Hls({ capLevelToPlayerSize: true });
+        hls = instance;
+        instance.loadSource(url);
+        instance.attachMedia(el);
+        instance.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (el.loop && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.play().catch(() => {});
+        });
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(el);
+    return () => {
+      destroyed = true;
+      io.disconnect();
+      hls?.destroy();
+    };
+  }, [url]);
+
   if (!video?.url) return <SanityImage image={video?.poster} fill sizes={sizes} priority={priority} />;
 
   const isLoop = video.loop !== false;
@@ -56,7 +95,8 @@ export function VideoPlayer({
     <video
       ref={ref}
       className={`h-full w-full object-cover ${className}`}
-      src={video.url}
+      // HLS sources are attached by the effect above.
+      src={isHls(video.url) ? undefined : video.url}
       poster={posterUrl}
       muted={isLoop}
       loop={isLoop}
