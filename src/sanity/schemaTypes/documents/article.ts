@@ -1,7 +1,7 @@
 import { defineField, defineType } from "sanity";
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
 
-/** Insights articles. The /insights section is hidden from nav until siteSettings.showInsights is on. */
+/** Insights articles. The /insights section is hidden (404, no links) until siteSettings.showInsights is on. */
 export const article = defineType({
   name: "article",
   title: "Article",

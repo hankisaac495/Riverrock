@@ -4,11 +4,13 @@ import { Container } from "@/components/Container";
 import { CtaBand } from "@/components/CtaBand";
 import { CaseStudyGrid } from "@/components/work/CaseStudyCard";
 import { CurrentHero, SettlingText } from "@/components/current/CurrentHero";
+import { sectionsShown } from "@/lib/sections";
 import { getHome, getSettings } from "@/sanity/lib/data";
 
 export default async function HomePage() {
   const [settings, home] = await Promise.all([getSettings(), getHome()]);
-  const featured = home?.featured ?? [];
+  const shown = sectionsShown(settings);
+  const featured = shown.work ? (home?.featured ?? []) : [];
   const pillars = home?.pillars ?? [];
 
   return (
@@ -24,12 +26,25 @@ export default async function HomePage() {
             expression of it coherent, so it moves with the current and stays unmistakably yours.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
-            <ButtonLink href="/work" size="lg">
-              See the work
-            </ButtonLink>
-            <ButtonLink href="/contact" variant="secondary" size="lg">
-              Start a project
-            </ButtonLink>
+            {shown.work ? (
+              <>
+                <ButtonLink href="/work" size="lg">
+                  See the work
+                </ButtonLink>
+                <ButtonLink href="/contact" variant="secondary" size="lg">
+                  Start a project
+                </ButtonLink>
+              </>
+            ) : (
+              <>
+                <ButtonLink href="/contact" size="lg">
+                  Start a project
+                </ButtonLink>
+                <ButtonLink href="/services" variant="secondary" size="lg">
+                  Our services
+                </ButtonLink>
+              </>
+            )}
           </div>
         </Container>
       </CurrentHero>

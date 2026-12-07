@@ -9,6 +9,7 @@ import { ExecutionBlocks } from "@/components/case-study/ExecutionBlocks";
 import { HumanAiToggle } from "@/components/case-study/HumanAiToggle";
 import { VideoPlayer } from "@/components/case-study/VideoPlayer";
 import { CaseStudyGrid } from "@/components/work/CaseStudyCard";
+import { requireSection } from "@/lib/sections";
 import { getCaseStudy, getCaseStudySlugs, shouldShowMorph } from "@/sanity/lib/data";
 import { urlFor } from "@/sanity/lib/image";
 import { MEDIA_TYPES } from "@/sanity/schemaTypes/objects/mediaTypes";
@@ -23,6 +24,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
+  await requireSection("work");
   const { slug } = await params;
   const cs = await getCaseStudy(slug);
   if (!cs) return {};
@@ -37,6 +39,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 const mediumLabel = (m: string) => MEDIA_TYPES.find((t) => t.value === m)?.title ?? m;
 
 export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
+  await requireSection("work");
   const { slug } = await params;
   if (slug === PLACEHOLDER) notFound();
   const cs = await getCaseStudy(slug);

@@ -184,6 +184,7 @@ export type SiteSettings = {
     _type: "socialLink";
     _key: string;
   }>;
+  showWork?: boolean;
   showInsights?: boolean;
   seo?: Seo;
 };
@@ -562,7 +563,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: settingsQuery
-// Query: *[_type == "siteSettings" && _id == "siteSettings"][0] {    tagline,    descriptor,    description,    nav[] { _key, label, href },    ctaLabel,    contactEmail,    phone,    location,    footerNote,    social[] { _key, label, url },    showInsights,    seo { title, description, shareImage {   _type,  alt,  decorative,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } } } }  }
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0] {    tagline,    descriptor,    description,    nav[] { _key, label, href },    ctaLabel,    contactEmail,    phone,    location,    footerNote,    social[] { _key, label, url },    showWork,    showInsights,    seo { title, description, shareImage {   _type,  alt,  decorative,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } } } }  }
 export type SettingsQueryResult = {
   tagline: string;
   descriptor: string;
@@ -582,6 +583,7 @@ export type SettingsQueryResult = {
     label: string;
     url: string;
   }> | null;
+  showWork: boolean | null;
   showInsights: boolean | null;
   seo: {
     title: string | null;
@@ -1343,7 +1345,7 @@ export type SitemapQueryResult = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0] {\n    tagline,\n    descriptor,\n    description,\n    nav[] { _key, label, href },\n    ctaLabel,\n    contactEmail,\n    phone,\n    location,\n    footerNote,\n    social[] { _key, label, url },\n    showInsights,\n    seo { title, description, shareImage { \n  _type,\n  alt,\n  decorative,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n } }\n  }\n': SettingsQueryResult;
+    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0] {\n    tagline,\n    descriptor,\n    description,\n    nav[] { _key, label, href },\n    ctaLabel,\n    contactEmail,\n    phone,\n    location,\n    footerNote,\n    social[] { _key, label, url },\n    showWork,\n    showInsights,\n    seo { title, description, shareImage { \n  _type,\n  alt,\n  decorative,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n } }\n  }\n': SettingsQueryResult;
     '{\n  "featured": *[\n    _type == "caseStudy" && defined(slug.current) && publishedAt <= now() && featured == true\n  ] | order(publishedAt desc) [0...6] { \n  _id,\n  title,\n  "slug": slug.current,\n  client,\n  oneLineResult,\n  featured,\n  publishedAt,\n  mediaTouched,\n  "heroImage": select(\n    heroMedia.kind == "video" => heroMedia.video.poster { \n  _type,\n  alt,\n  decorative,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n },\n    heroMedia.image { \n  _type,\n  alt,\n  decorative,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n }\n  ),\n  pillar->{ _id, name, "slug": slug.current },\n  industry->{ _id, name, "slug": slug.current },\n  "services": services[]->{ _id, name, "slug": slug.current }\n },\n  "pillars": *[_type == "pillar"] | order(order asc) {\n    _id, name, "slug": slug.current, claim, description\n  }\n}': HomeQueryResult;
     '\n  *[\n    _type == "caseStudy" && defined(slug.current) && publishedAt <= now()\n    && ($pillar == null || pillar->slug.current == $pillar)\n    && ($service == null || $service in services[]->slug.current)\n    && ($industry == null || industry->slug.current == $industry)\n    && ($medium == null || $medium in mediaTouched)\n  ] | order(publishedAt desc) { \n  _id,\n  title,\n  "slug": slug.current,\n  client,\n  oneLineResult,\n  featured,\n  publishedAt,\n  mediaTouched,\n  "heroImage": select(\n    heroMedia.kind == "video" => heroMedia.video.poster { \n  _type,\n  alt,\n  decorative,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n },\n    heroMedia.image { \n  _type,\n  alt,\n  decorative,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height, aspectRatio } } }\n }\n  ),\n  pillar->{ _id, name, "slug": slug.current },\n  industry->{ _id, name, "slug": slug.current },\n  "services": services[]->{ _id, name, "slug": slug.current }\n }\n': CaseStudiesQueryResult;
     '{\n  "pillars": *[_type == "pillar" && count(*[\n    _type == "caseStudy" && defined(slug.current) && publishedAt <= now() && references(^._id)\n  ]) > 0] | order(order asc) { _id, name, "slug": slug.current },\n  "services": *[_type == "service" && count(*[\n    _type == "caseStudy" && defined(slug.current) && publishedAt <= now() && references(^._id)\n  ]) > 0] | order(name asc) { _id, name, "slug": slug.current },\n  "industries": *[_type == "industry" && count(*[\n    _type == "caseStudy" && defined(slug.current) && publishedAt <= now() && references(^._id)\n  ]) > 0] | order(name asc) { _id, name, "slug": slug.current },\n  "media": array::unique(*[\n    _type == "caseStudy" && defined(slug.current) && publishedAt <= now()\n  ].mediaTouched[])\n}': WorkFiltersQueryResult;

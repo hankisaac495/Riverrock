@@ -61,6 +61,7 @@ export const settingsQuery = defineQuery(`
     location,
     footerNote,
     social[] { _key, label, url },
+    showWork,
     showInsights,
     ${seo}
   }

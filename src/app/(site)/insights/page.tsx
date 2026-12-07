@@ -5,16 +5,20 @@ import { CtaBand } from "@/components/CtaBand";
 import { PageHeader } from "@/components/PageHeader";
 import { SanityImage } from "@/components/SanityImage";
 import { formatDate } from "@/lib/format";
+import { requireSection } from "@/lib/sections";
 import { getArticles } from "@/sanity/lib/data";
 
-// Reachable by URL even while hidden from the nav (Site settings → Show
-// Insights), so articles can be reviewed before launch.
-export const metadata: Metadata = {
-  title: "Insights",
-  description: "Notes on cross-media branding and design in the age of AI.",
-};
+// Hidden (404, no links) until Site settings → Show Insights is on.
+export async function generateMetadata(): Promise<Metadata> {
+  await requireSection("insights");
+  return {
+    title: "Insights",
+    description: "Notes on cross-media branding and design in the age of AI.",
+  };
+}
 
 export default async function InsightsPage() {
+  await requireSection("insights");
   const articles = await getArticles();
 
   return (

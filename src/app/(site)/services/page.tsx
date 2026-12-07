@@ -4,7 +4,8 @@ import { Container } from "@/components/Container";
 import { CtaBand } from "@/components/CtaBand";
 import { PageHeader } from "@/components/PageHeader";
 import { CaseStudyGrid } from "@/components/work/CaseStudyCard";
-import { getServicesPage } from "@/sanity/lib/data";
+import { sectionsShown } from "@/lib/sections";
+import { getServicesPage, getSettings } from "@/sanity/lib/data";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const pillars = await getServicesPage();
+  const [pillars, settings] = await Promise.all([getServicesPage(), getSettings()]);
+  const showWork = sectionsShown(settings).work;
 
   return (
     <>
@@ -58,12 +60,11 @@ export default async function ServicesPage() {
                 <li key={s._id} className="py-6">
                   <h3 className="text-title-5">{s.name}</h3>
                   {s.description && <p className="mt-2 text-body">{s.description}</p>}
-                  <Link
-                    href={`/work?service=${s.slug}`}
-                    className="mt-3 inline-block link font-medium"
-                  >
-                    Work in {s.name}
-                  </Link>
+                  {showWork && (
+                    <Link href={`/work?service=${s.slug}`} className="mt-3 inline-block link font-medium">
+                      Work in {s.name}
+                    </Link>
+                  )}
                 </li>
               ))}
               {p.slug === "momentum" && (
@@ -77,7 +78,7 @@ export default async function ServicesPage() {
             </ul>
           </div>
 
-          {p.work.length > 0 && (
+          {showWork && p.work.length > 0 && (
             <div className="mt-14">
               <h3 className="eyebrow">{p.name} in practice</h3>
               <div className="mt-6">

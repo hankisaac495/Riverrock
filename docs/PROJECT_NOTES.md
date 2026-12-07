@@ -32,6 +32,12 @@ Vercel builds a preview for every push.
   like a wake (`src/components/current/`). A static SVG of the same lines is the no-JS and
   reduced-motion fallback; the canvas starts after the page is idle and cross-fades from it.
 - **Spacing:** Tailwind's 4px unit, with layouts on even steps (8px rhythm).
+- **Work and Insights are hidden for now** (switches in Sanity → Site settings, both off).
+  While a section is off, its pages return 404 with `noindex` and every link to it is hidden:
+  menu, footer, home hero and featured work, Services' "Work in …" links and case studies,
+  and the 404 page. Content stays in Sanity. Turning a switch on brings everything back,
+  no deploy needed (`src/lib/sections.ts`). With Work off, the home hero buttons are
+  "Start a project" and "Our services".
 
 ## Quality checks (end of phase 4)
 
@@ -47,6 +53,7 @@ Vercel builds a preview for every push.
    Move rate limiting to a shared store.
 2. **Analytics:** privacy-friendly, no cookie banner.
 3. **SEO:** sitemap, robots.txt, Organization and CreativeWork JSON-LD, share images.
+   The sitemap must leave out Work and Insights while their switches are off.
 4. **Domains:** riverrock.agency and riverrockcreative.com redirect to one main domain.
 5. **Video:** a streaming host (Mux or similar).
 6. **Final accessibility and performance pass:** reliable Lighthouse 90+ on mobile.
@@ -67,7 +74,7 @@ Anything unanswered stays a `TODO(client):` placeholder in the code.
 
 - Vercel env vars: `NEXT_PUBLIC_SANITY_PROJECT_ID=7m4zvvj5`, `NEXT_PUBLIC_SANITY_DATASET=production`,
   `SANITY_REVALIDATE_SECRET`.
-- Sanity CORS origins for the site and preview domains, with credentials allowed.
+- Sanity CORS origins: the preview domain is confirmed (with credentials); add the main domain at launch.
 - Sanity webhook to `/api/revalidate`, projection `{_type, "slug": slug.current}`, using the same secret.
 
 ## Open `TODO(client)` items in the code

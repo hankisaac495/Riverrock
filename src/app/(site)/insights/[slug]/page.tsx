@@ -5,6 +5,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { PortableText } from "@/components/PortableText";
 import { SanityImage } from "@/components/SanityImage";
 import { formatDate } from "@/lib/format";
+import { requireSection } from "@/lib/sections";
 import { getArticle, getArticleSlugs } from "@/sanity/lib/data";
 import { urlFor } from "@/sanity/lib/image";
 
@@ -16,6 +17,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/insights/[slug]">): Promise<Metadata> {
+  await requireSection("insights");
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) return {};
@@ -30,6 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/insights/[slug]">
 }
 
 export default async function ArticlePage({ params }: PageProps<"/insights/[slug]">) {
+  await requireSection("insights");
   const { slug } = await params;
   if (slug === PLACEHOLDER) notFound();
   const article = await getArticle(slug);

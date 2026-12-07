@@ -60,6 +60,7 @@ const ok = (cond: unknown, msg: string) => {
 const settings = await run(q.settingsQuery);
 ok(settings.tagline === "Shaped by the current. Positioned to endure.", "settings: tagline");
 ok(settings.nav.length === 4, "settings: 4 nav items");
+ok(settings.showWork === false && settings.showInsights === false, "settings: Work and Insights hidden");
 
 // Home
 const home = await run(q.homeQuery);

@@ -415,6 +415,7 @@ export const siteSettings: SeedDoc = {
   // TODO(client): contact email and phone for the footer and contact page.
   location: "Washington, DC area",
   footerNote: "Cross-media branding and design for the AI era.",
+  showWork: false,
   showInsights: false,
 };
 

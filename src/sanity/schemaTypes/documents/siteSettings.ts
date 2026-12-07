@@ -89,10 +89,19 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({
-      name: "showInsights",
-      title: "Show Insights in navigation",
+      name: "showWork",
+      title: "Show Work on the site",
       type: "boolean",
-      description: "Turn on once there are articles to show.",
+      description:
+        "Off: the Work pages return “not found” and every link to them (menu, home page, Services) is hidden. Case studies stay here, ready for when you turn this on.",
+      initialValue: false,
+    }),
+    defineField({
+      name: "showInsights",
+      title: "Show Insights on the site",
+      type: "boolean",
+      description:
+        "Off: the Insights pages return “not found” and the menu link is hidden. Articles stay here, ready for when you turn this on.",
       initialValue: false,
     }),
     defineField({ name: "seo", title: "Default share image", type: "seo" }),

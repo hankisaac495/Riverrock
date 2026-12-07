@@ -5,14 +5,19 @@ import { CtaBand } from "@/components/CtaBand";
 import { PageHeader } from "@/components/PageHeader";
 import { CaseStudyGrid } from "@/components/work/CaseStudyCard";
 import { WorkIndex } from "@/components/work/WorkIndex";
+import { requireSection } from "@/lib/sections";
 import { getCaseStudies, getWorkFilters } from "@/sanity/lib/data";
 
-export const metadata: Metadata = {
-  title: "Work",
-  description: "Case studies in cross-media branding, identity, campaigns, video, AI strategy and web.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  await requireSection("work");
+  return {
+    title: "Work",
+    description: "Case studies in cross-media branding, identity, campaigns, video, AI strategy and web.",
+  };
+}
 
 export default async function WorkPage() {
+  await requireSection("work");
   const [items, filters] = await Promise.all([getCaseStudies(), getWorkFilters()]);
   const options = {
     pillars: filters?.pillars ?? [],
