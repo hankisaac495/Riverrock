@@ -12,15 +12,16 @@ export async function Header() {
   const ctaLabel = settings?.ctaLabel || "Start a project";
 
   return (
-    <header className="relative border-b border-line bg-bg">
-      <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-gutter py-3">
-        <Link href="/" className="flex min-h-11 items-center gap-3 font-semibold">
-          <Logo className="size-10 shrink-0" title="" />
-          <span className="whitespace-nowrap max-[380px]:text-body-s">River Rock Creative</span>
+    <header className="sticky top-0 z-40 border-b border-line bg-bg">
+      <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-gutter py-4 md:py-5">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center">
+          <Logo className="size-14 md:size-16" title="" />
+          {/* Visually hidden: the link's name for screen readers and search engines. */}
+          <span className="sr-only">River Rock Creative</span>
         </Link>
 
         <nav aria-label="Main" className="flex items-center gap-2 sm:gap-6">
-          <ul className="hidden gap-6 md:flex">
+          <ul className="hidden gap-6 text-body-l font-medium md:flex lg:gap-8">
             {items.map((item) => (
               <li key={item.href}>
                 <NavLink href={item.href}>{item.label}</NavLink>
@@ -30,7 +31,7 @@ export async function Header() {
           <MobileNav items={items} />
           <Link
             href="/contact"
-            className={buttonClass("primary", "sm", "max-sm:hidden")}
+            className={buttonClass("primary", "md", "max-sm:hidden")}
           >
             {ctaLabel}
           </Link>
