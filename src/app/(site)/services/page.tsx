@@ -70,7 +70,7 @@ export default async function ServicesPage() {
                 ))}
                 {p.slug === "momentum" && (
                   <li className="py-6">
-                    <h3 className="text-title-4">Long-term partnership</h3>
+                    <h3 className="text-title-5">Long-term partnership</h3>
                     <p className="mt-2 text-body">
                       We stay on after launch as your brand team, so every new channel and tool starts on-brand.
                     </p>
