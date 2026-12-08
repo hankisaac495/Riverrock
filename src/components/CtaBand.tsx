@@ -3,7 +3,7 @@ import { Container } from "./Container";
 
 /** The "Start a project" prompt that closes most pages. */
 export function CtaBand({
-  heading = "Ready to move with the current?",
+  heading = "We'll help you navigate the currents.",
   body = "Tell us where your brand lives today and where it needs to go. We'll reply within two business days.",
   flush = false,
 }: {
