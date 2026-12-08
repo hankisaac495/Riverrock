@@ -115,8 +115,7 @@ Vercel builds a preview for every push.
 ## Open `TODO(client)` items in the code
 
 Contact notify address and Brevo sender; CRM destination; analytics tool;
-scope of the after-launch features; the reply-time promise
-("within two business days"); Approach copy (how openly to discuss AI); culture copy;
+scope of the after-launch features; Approach copy (how openly to discuss AI); culture copy;
 team members; industries (whether to lean into the DC market); real case studies (Work stays
 hidden until then); video host;
 data-handling statement; launch date.

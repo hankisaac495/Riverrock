@@ -16,7 +16,7 @@ const MIN_FILL_MS = 3000; // faster than a person can fill the form = a bot
 
 const SUCCESS: ContactState = {
   status: "success",
-  message: "Thanks. Your note is with us, and a real person will reply within two business days.",
+  message: "Thanks. Your note is with us, and a real person will reply soon.",
 };
 
 export async function submitContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
