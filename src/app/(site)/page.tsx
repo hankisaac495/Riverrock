@@ -78,8 +78,11 @@ export default async function HomePage() {
         <section aria-labelledby="pillars-heading" className={`${pillarsBg} py-section`}>
           <Container>
             <p className="eyebrow">What we do</p>
-            <h2 id="pillars-heading" className="mt-3 max-w-[22ch] text-title-2">
-              Human taste. AI-native systems. One brand in every medium.
+            <h2 id="pillars-heading" className="mt-3 text-title-2">
+              {/* One sentence per line; a sentence wraps only if it can't fit. */}
+              <span className="block">Human direction.</span>{" "}
+              <span className="block">Modern workflow cycles.</span>{" "}
+              <span className="block">One brand in every medium.</span>
             </h2>
             <ul className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2">
               {pillars.map((p) => (

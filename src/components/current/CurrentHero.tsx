@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { CurrentLayer } from "./CurrentLayer";
 import { Riverbed } from "./Riverbed";
 
@@ -30,14 +31,18 @@ export function SettlingText({ text }: { text: string }) {
       {sentences.map((sentence, s) => {
         const words = sentence.split(/\s+/);
         return (
-          <span key={s} className="block">
-            {words.map((word, i) => (
-              <span key={i} className="settle-word" style={{ animationDelay: `${120 + n++ * 90}ms` }}>
-                {word}
-                {i < words.length - 1 ? " " : ""}
-              </span>
-            ))}
-          </span>
+          <Fragment key={s}>
+            {/* Space between sentences, so the text reads correctly to screen readers and search. */}
+            {s > 0 && " "}
+            <span className="block">
+              {words.map((word, i) => (
+                <span key={i} className="settle-word" style={{ animationDelay: `${120 + n++ * 90}ms` }}>
+                  {word}
+                  {i < words.length - 1 ? " " : ""}
+                </span>
+              ))}
+            </span>
+          </Fragment>
         );
       })}
     </>
