@@ -1,4 +1,4 @@
-import { FIELD_H, FIELD_W, FIELD_X0, FIELD_X1, lineY, makeLines } from "./flowField";
+import { FIELD_H, FIELD_W, FIELD_X0, FIELD_X1, lineStyle, lineY, linesFor, type CurrentVariant } from "./flowField";
 
 // Riverbed: the current at rest, computed at build time and rendered as plain
 // SVG. It is what visitors see without JavaScript or with reduced motion, and
@@ -21,13 +21,19 @@ function smoothPath(points: [number, number][]): string {
   return d + `L${f(lx)} ${f(ly)}`;
 }
 
-const paths = makeLines().map((line, i) => {
-  const points: [number, number][] = [];
-  for (let x = FIELD_X0; x <= FIELD_X1; x += RIVERBED_STEP) points.push([x, lineY(line, x, 0)]);
-  return { line, d: smoothPath(points), delay: (i * 37) % 900 };
-});
+const BRAND = { orange: "var(--color-primary-brand-1)", green: "var(--color-primary-dark-1)" };
 
-export function Riverbed({ className = "" }: { className?: string }) {
+const pathsFor = (variant: CurrentVariant) =>
+  linesFor(variant).map((line, i) => {
+    const points: [number, number][] = [];
+    for (let x = FIELD_X0; x <= FIELD_X1; x += RIVERBED_STEP) points.push([x, lineY(line, x, 0)]);
+    return { line, d: smoothPath(points), delay: (i * 37) % 900, ...lineStyle(line, variant, BRAND) };
+  });
+
+const PATHS: Record<CurrentVariant, ReturnType<typeof pathsFor>> = { home: pathsFor("home"), services: pathsFor("services") };
+
+export function Riverbed({ className = "", variant = "home" }: { className?: string; variant?: CurrentVariant }) {
+  const paths = PATHS[variant];
   return (
     <svg
       aria-hidden="true"
@@ -35,16 +41,16 @@ export function Riverbed({ className = "" }: { className?: string }) {
       preserveAspectRatio="xMidYMid slice"
       className={`riverbed ${className}`}
     >
-      {paths.map(({ line, d, delay }, i) => (
+      {paths.map(({ line, d, delay, color, alpha }, i) => (
         <path
           key={i}
           d={d}
           pathLength={1}
           fill="none"
-          stroke={line.accent ? "var(--color-primary-brand-1)" : "var(--color-primary-dark-1)"}
+          stroke={color}
           strokeWidth={line.width}
           strokeLinecap="round"
-          opacity={line.alpha}
+          opacity={alpha}
           style={{ animationDelay: `${delay}ms` }}
         />
       ))}

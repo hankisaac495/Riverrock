@@ -2,12 +2,13 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import type { CurrentVariant } from "./flowField";
 
 // Loaded only in the browser, only after the page is idle, and only for
 // visitors who haven't asked for reduced motion.
 const CurrentCanvas = dynamic(() => import("./CurrentCanvas"), { ssr: false });
 
-export function CurrentLayer() {
+export function CurrentLayer({ variant = "home" }: { variant?: CurrentVariant }) {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -44,5 +45,5 @@ export function CurrentLayer() {
     };
   }, []);
 
-  return enabled ? <CurrentCanvas /> : null;
+  return enabled ? <CurrentCanvas variant={variant} /> : null;
 }

@@ -8,11 +8,13 @@
     font-family: var(--font-body);
     font-size: 100%;
     -webkit-text-size-adjust: 100%;
-    /* Keep in-page anchors and focused elements clear of the sticky header (89px; 105px from md). */
-    scroll-padding-top: 6rem;
+    /* Height of the sticky header (components/site/Header.tsx), for things that sit below it. */
+    --header-h: 89px;
     @media (width >= 48rem) {
-      scroll-padding-top: 7rem;
+      --header-h: 105px;
     }
+    /* Keep in-page anchors and focused elements clear of the sticky header. */
+    scroll-padding-top: calc(var(--header-h) + 0.5rem);
   }
 
   body {

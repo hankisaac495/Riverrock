@@ -1,18 +1,27 @@
 import { Fragment } from "react";
 import { CurrentLayer } from "./CurrentLayer";
 import { Riverbed } from "./Riverbed";
+import type { CurrentVariant } from "./flowField";
 
 /**
  * "The Current": the home hero. A riverbed of long flowing lines (static SVG,
  * the fallback) that comes alive once the lazy canvas takes over. The
  * headline drifts and settles into place.
  */
-export function CurrentHero({ children }: { children: React.ReactNode }) {
+export function CurrentHero({
+  children,
+  variant = "home",
+  className = "",
+}: {
+  children: React.ReactNode;
+  variant?: CurrentVariant;
+  className?: string;
+}) {
   return (
-    <section aria-labelledby="hero-heading" className="current-hero relative isolate overflow-hidden">
+    <section aria-labelledby="hero-heading" className={`current-hero relative isolate overflow-hidden ${className}`}>
       <div className="current-backdrop absolute inset-0 -z-10">
-        <Riverbed className="absolute inset-0 h-full w-full" />
-        <CurrentLayer />
+        <Riverbed variant={variant} className="absolute inset-0 h-full w-full" />
+        <CurrentLayer variant={variant} />
       </div>
       {children}
     </section>

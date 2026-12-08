@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { FIELD_H, FIELD_W, FIELD_X0, FIELD_X1, LINE_STEP, lineY, makeLines } from "./flowField";
+import { FIELD_H, FIELD_W, FIELD_X0, FIELD_X1, LINE_STEP, glintColor, lineStyle, lineY, linesFor, type CurrentVariant } from "./flowField";
 
 /**
  * The live current: long lines that flow and bend, and part around the cursor
@@ -22,7 +22,7 @@ const WAKE_DOWNSTREAM = 420;
 // Strongest push. Must stay below ~2.2 × PART_HEIGHT so lines never cross.
 const PART_MAX = 190;
 
-export default function CurrentCanvas() {
+export default function CurrentCanvas({ variant = "home" }: { variant?: CurrentVariant }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -34,7 +34,9 @@ export default function CurrentCanvas() {
     const orangeColor = css.getPropertyValue("--color-primary-brand-1").trim() || "#e15929";
     const greenColor = css.getPropertyValue("--color-primary-dark-1").trim() || "#2a462b";
 
-    const lines = makeLines();
+    const lines = linesFor(variant);
+    const styles = lines.map((l) => lineStyle(l, variant, { orange: orangeColor, green: greenColor }));
+    const glint = glintColor(variant);
     let step = LINE_STEP;
     const maxPoints = Math.ceil((FIELD_X1 - FIELD_X0) / LINE_STEP) + 2;
     const xs = new Float32Array(maxPoints);
@@ -111,7 +113,8 @@ export default function CurrentCanvas() {
       ctx!.lineJoin = "round";
       const count = Math.ceil((FIELD_X1 - FIELD_X0) / step) + 1;
 
-      for (const line of lines) {
+      for (let li = 0; li < lines.length; li++) {
+        const line = lines[li];
         for (let j = 0; j < count; j++) {
           const x = Math.min(FIELD_X1, FIELD_X0 + j * step);
           let y = lineY(line, x, t);
@@ -134,8 +137,8 @@ export default function CurrentCanvas() {
           ctx!.quadraticCurveTo(xs[j], ys[j], (xs[j] + xs[j + 1]) / 2, (ys[j] + ys[j + 1]) / 2);
         }
         ctx!.lineTo(xs[count - 1], ys[count - 1]);
-        ctx!.strokeStyle = line.accent ? orangeColor : greenColor;
-        ctx!.globalAlpha = line.alpha;
+        ctx!.strokeStyle = styles[li].color;
+        ctx!.globalAlpha = styles[li].alpha;
         ctx!.lineWidth = line.width;
         ctx!.stroke();
 
@@ -146,9 +149,9 @@ export default function CurrentCanvas() {
           const gx = ox + (FIELD_X0 - 300 + ((t * 150 + line.phase * 400) % span)) * scale;
           const half = 110 * scale;
           const grad = ctx!.createLinearGradient(gx - half, 0, gx + half, 0);
-          grad.addColorStop(0, "rgba(225,89,41,0)");
-          grad.addColorStop(0.5, orangeColor);
-          grad.addColorStop(1, "rgba(225,89,41,0)");
+          grad.addColorStop(0, `rgba(${glint},0)`);
+          grad.addColorStop(0.5, `rgba(${glint},1)`);
+          grad.addColorStop(1, `rgba(${glint},0)`);
           ctx!.strokeStyle = grad;
           ctx!.globalAlpha = 0.9;
           ctx!.lineWidth = line.width + 0.8;
@@ -205,7 +208,7 @@ export default function CurrentCanvas() {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [variant]);
 
   return <canvas ref={ref} aria-hidden="true" className="current-canvas absolute inset-0 h-full w-full" />;
 }

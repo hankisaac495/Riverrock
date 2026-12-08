@@ -29,8 +29,32 @@ export type CurrentLine = {
   glint: boolean;
 };
 
-export function makeLines(count = 44): CurrentLine[] {
-  const rnd = seeded(7919);
+/**
+ * Variants of the current. "home" is the home hero: green and orange lines on
+ * white. "services" is a different bundle (other seed, fewer lines) drawn in
+ * white on the light green band.
+ */
+export type CurrentVariant = "home" | "services";
+
+const VARIANTS: Record<CurrentVariant, { seed: number; count: number; tone: "brand" | "white" }> = {
+  home: { seed: 7919, count: 44, tone: "brand" },
+  services: { seed: 104729, count: 34, tone: "white" },
+};
+
+export const linesFor = (variant: CurrentVariant) => makeLines(VARIANTS[variant].count, VARIANTS[variant].seed);
+
+/** Colour and opacity of a line in a variant. White lines need more opacity to read on light green. */
+export function lineStyle(line: CurrentLine, variant: CurrentVariant, brand: { orange: string; green: string }) {
+  if (VARIANTS[variant].tone === "white") {
+    return { color: "#ffffff", alpha: line.accent ? 1 : Math.min(1, 0.5 + (line.alpha - 0.14) * 2.4) };
+  }
+  return { color: line.accent ? brand.orange : brand.green, alpha: line.alpha };
+}
+
+export const glintColor = (variant: CurrentVariant) => (VARIANTS[variant].tone === "white" ? "255,255,255" : "225,89,41");
+
+export function makeLines(count = 44, seed = 7919): CurrentLine[] {
+  const rnd = seeded(seed);
   // Spread past the top and bottom so the bends never leave empty bands.
   const top = -180;
   const gap = (FIELD_H - 2 * top) / count;
