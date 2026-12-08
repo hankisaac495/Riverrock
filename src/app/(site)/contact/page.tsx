@@ -16,7 +16,7 @@ export default async function ContactPage() {
     <>
       <PageHeader
         eyebrow="Start a project"
-        title="Let's talk about your brand."
+        title="Let's talk."
         intro="A few questions help us come to the first conversation prepared. It takes about two minutes."
       />
       <Container className="grid gap-16 pb-section md:grid-cols-[2fr_1fr]">
