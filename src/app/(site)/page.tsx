@@ -83,7 +83,7 @@ export default async function HomePage() {
             </h2>
             <ul className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2">
               {pillars.map((p) => (
-                <li key={p._id} className="flex flex-col bg-bg p-8 md:p-10">
+                <li key={p._id} className="flex flex-col bg-primary-light-1 p-8 md:p-10">
                   <span aria-hidden="true" className="block h-1 w-10 bg-accent" />
                   <h3 className="mt-6 text-title-4">{p.name}</h3>
                   <p className="mt-2 text-title-6 text-heading">{p.claim}</p>
