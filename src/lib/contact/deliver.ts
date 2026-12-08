@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { ENGAGEMENT_TYPES, type ContactFields } from "./schema";
+import { ENGAGEMENT_TYPES, OTHER, type ContactFields } from "./schema";
 
 /**
  * Sends a consultation request on to the team: an email (via Brevo's
@@ -84,8 +84,14 @@ function rows(f: ContactFields): [string, string][] {
     ["Name", f.name],
     ["Email", f.email],
     ["Organization", f.organization || "—"],
-    ["Services", f.services.join(", ") || "—"],
-    ["Engagement", ENGAGEMENT_TYPES.find((t) => t.value === f.engagement)?.label ?? "—"],
+    ["Services", withOther(f.services, f.servicesOther) || "—"],
+    [
+      "Looking for",
+      withOther(
+        f.engagement.map((e) => ENGAGEMENT_TYPES.find((t) => t.value === e)?.label ?? e),
+        f.engagementOther,
+      ) || "—",
+    ],
   ];
 }
 
@@ -113,7 +119,11 @@ async function postToCrm(f: ContactFields, url: string, secret?: string) {
 
 // ---------- helpers ----------
 
-const summary = (f: ContactFields) => ({ services: f.services.length, engagement: f.engagement || null });
+/** Joins ticked choices, swapping the "Other" tick for what the person typed. */
+const withOther = (picked: string[], other: string) =>
+  picked.map((p) => (p === OTHER ? `Other: ${other}` : p)).join(", ");
+
+const summary = (f: ContactFields) => ({ services: f.services.length, engagement: f.engagement.join(",") || null });
 const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").slice(0, 120);
 const esc = (s: string) =>

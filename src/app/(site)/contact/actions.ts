@@ -6,6 +6,7 @@ import { isRateLimited } from "@/lib/contact/rateLimit";
 import {
   ENGAGEMENT_TYPES,
   HONEYPOT_FIELD,
+  OTHER,
   STARTED_FIELD,
   type ContactFields,
   type ContactState,
@@ -27,7 +28,13 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     email: str("email").slice(0, 320),
     organization: str("organization").slice(0, 200),
     services: formData.getAll("services").map(String).slice(0, 20),
-    engagement: str("engagement"),
+    servicesOther: str("servicesOther").slice(0, 200),
+    // Unknown values are dropped rather than reported: they only come from tampering.
+    engagement: formData
+      .getAll("engagement")
+      .map(String)
+      .filter((e) => e === OTHER || ENGAGEMENT_TYPES.some((t) => t.value === e)),
+    engagementOther: str("engagementOther").slice(0, 200),
     message: str("message").slice(0, 5000),
   };
 
@@ -49,8 +56,11 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   if (!values.name) errors.name = "Please tell us your name.";
   if (!EMAIL.test(values.email)) errors.email = "Please enter an email address we can reply to.";
   if (!values.message) errors.message = "Tell us a little about what you need.";
-  if (values.engagement && !ENGAGEMENT_TYPES.some((t) => t.value === values.engagement)) {
-    errors.engagement = "Please choose one of the options.";
+  if (values.services.includes(OTHER) && !values.servicesOther) {
+    errors.servicesOther = "Tell us which other service you have in mind.";
+  }
+  if (values.engagement.includes(OTHER) && !values.engagementOther) {
+    errors.engagementOther = "Tell us what else you're looking for.";
   }
   if (Object.keys(errors).length) {
     return { status: "error", message: "A couple of things need a look before you send.", errors, values };
@@ -67,5 +77,5 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     };
   }
 
-  return { ...SUCCESS, engagement: values.engagement || undefined };
+  return { ...SUCCESS, engagement: values.engagement.join(",") || undefined };
 }

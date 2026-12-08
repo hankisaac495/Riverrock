@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { submitContact } from "@/app/(site)/contact/actions";
 import { buttonClass } from "@/components/button";
 import { track } from "@/lib/analytics";
-import { ENGAGEMENT_TYPES, HONEYPOT_FIELD, STARTED_FIELD, type ContactState } from "@/lib/contact/schema";
+import { ENGAGEMENT_TYPES, HONEYPOT_FIELD, OTHER, STARTED_FIELD, type ContactState } from "@/lib/contact/schema";
 
 type ServiceOption = { _id: string; name: string | null; slug: string | null };
 
@@ -12,6 +12,53 @@ const initial: ContactState = { status: "idle" };
 
 const input =
   "mt-1 block w-full min-h-11 border border-field bg-bg px-3 py-2 aria-[invalid=true]:border-error";
+const checkbox = "size-5 accent-(--color-accent)";
+const choice = "flex min-h-11 items-center gap-3";
+
+/**
+ * An "Other" checkbox whose text field shows while it is ticked. CSS does the
+ * showing (`group-has-checked`), so it works before the page has hydrated.
+ */
+function OtherChoice({
+  group,
+  field,
+  label,
+  checked,
+  value,
+  error,
+}: {
+  group: string;
+  field: string;
+  label: string;
+  checked?: boolean;
+  value?: string;
+  error?: string;
+}) {
+  return (
+    <div className="group sm:col-span-2">
+      <label className={choice}>
+        <input type="checkbox" name={group} value={OTHER} defaultChecked={checked} aria-controls={field} className={checkbox} />
+        Other
+      </label>
+      <div className="hidden pl-8 group-has-checked:block">
+        <label htmlFor={field} className="sr-only">
+          {label}
+        </label>
+        <input
+          id={field}
+          name={field}
+          maxLength={200}
+          placeholder="Tell us more"
+          defaultValue={value}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${field}-error` : undefined}
+          className={input}
+        />
+        {error && <p id={`${field}-error`} className="mt-1 text-error">{error}</p>}
+      </div>
+    </div>
+  );
+}
 
 export function ContactForm({ services }: { services: ServiceOption[] }) {
   const [state, action, pending] = useActionState(submitContact, initial);
@@ -77,31 +124,44 @@ export function ContactForm({ services }: { services: ServiceOption[] }) {
         </div>
       </div>
 
-      {services.length > 0 && (
-        <fieldset>
-          <legend className="font-medium">Which services interest you?</legend>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {services.map((s) => (
-              <label key={s._id} className="flex min-h-11 items-center gap-3">
-                <input type="checkbox" name="services" value={s.name ?? ""} defaultChecked={v.services?.includes(s.name ?? "")} className="size-5 accent-(--color-accent)" />
-                {s.name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
+      <fieldset>
+        <legend className="font-medium">Which services interest you?</legend>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {services.map((s) => (
+            <label key={s._id} className={choice}>
+              <input type="checkbox" name="services" value={s.name ?? ""} defaultChecked={v.services?.includes(s.name ?? "")} className={checkbox} />
+              {s.name}
+            </label>
+          ))}
+          <OtherChoice
+            group="services"
+            field="servicesOther"
+            label="Other service"
+            checked={v.services?.includes(OTHER)}
+            value={v.servicesOther}
+            error={err.servicesOther}
+          />
+        </div>
+      </fieldset>
 
-      <fieldset aria-describedby={describedBy("engagement")}>
+      <fieldset>
         <legend className="font-medium">What are you looking for?</legend>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:gap-8">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {ENGAGEMENT_TYPES.map((t) => (
-            <label key={t.value} className="flex min-h-11 items-center gap-3">
-              <input type="radio" name="engagement" value={t.value} defaultChecked={v.engagement === t.value} className="size-5 accent-(--color-accent)" />
+            <label key={t.value} className={choice}>
+              <input type="checkbox" name="engagement" value={t.value} defaultChecked={v.engagement?.includes(t.value)} className={checkbox} />
               {t.label}
             </label>
           ))}
+          <OtherChoice
+            group="engagement"
+            field="engagementOther"
+            label="Other: what are you looking for?"
+            checked={v.engagement?.includes(OTHER)}
+            value={v.engagementOther}
+            error={err.engagementOther}
+          />
         </div>
-        {err.engagement && <p id="engagement-error" className="mt-1 text-error">{err.engagement}</p>}
       </fieldset>
 
       <div>
