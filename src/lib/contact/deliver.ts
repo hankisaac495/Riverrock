@@ -22,7 +22,7 @@ const TIMEOUT_MS = 8000;
 /** Where consultation requests go unless CONTACT_NOTIFY_EMAIL says otherwise. */
 const DEFAULT_NOTIFY_EMAIL = "hank@riverrockcreative.com";
 /** Sender unless CONTACT_FROM_EMAIL says otherwise; must be verified in Brevo. */
-const DEFAULT_FROM_EMAIL = "info@riverrockcreative.com";
+const DEFAULT_FROM_EMAIL = "hank@riverrockcreative.com";
 
 type Destination = { name: "email" | "crm"; send: () => Promise<void> };
 

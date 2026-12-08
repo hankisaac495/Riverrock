@@ -81,7 +81,7 @@ Vercel builds a preview for every push.
 
 **Answers needed from the client** (each is a `TODO(client):` in the code until then):
 
-- Enquiries go to hank@riverrockcreative.com from info@riverrockcreative.com (set in code;
+- Enquiries go to and from hank@riverrockcreative.com (set in code;
   `CONTACT_NOTIFY_EMAIL` / `CONTACT_FROM_EMAIL` override them). The sender must be verified
   in Brevo.
 - CRM, or none for now.
