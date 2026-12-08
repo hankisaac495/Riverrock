@@ -40,10 +40,12 @@ export default async function ServicesPage() {
           key={p._id}
           id={p.slug ?? undefined}
           aria-labelledby={`${p.slug}-heading`}
+          // Focus target after the section nav glides here.
+          tabIndex={-1}
           // Alternating bands, white first (below the green hero). scroll-mt is the
           // section nav's height (57px) less the page's 0.5rem scroll padding, so a
           // jump lands the band's top right under the nav.
-          className={`scroll-mt-[calc(57px-0.5rem)] py-section ${i % 2 ? "surface-alt" : ""}`}
+          className={`scroll-mt-[calc(57px-0.5rem)] py-section outline-none ${i % 2 ? "surface-alt" : ""}`}
         >
           <Container>
             <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
