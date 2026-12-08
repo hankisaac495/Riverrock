@@ -49,7 +49,7 @@ export default function ApproachPage() {
     <>
       <PageHeader
         eyebrow="Approach"
-        title="Driven by Humans. Accelerated by AI."
+        title="Driven by humans. Accelerated by AI."
         intro="AI speeds the work. People set the standard. Here's how the two share a project, step by step."
       />
 
