@@ -11,6 +11,10 @@ export default async function HomePage() {
   const [settings, home] = await Promise.all([getSettings(), getHome()]);
   const shown = sectionsShown(settings);
   const featured = shown.work ? (home?.featured ?? []) : [];
+  // Sections below the hero alternate light green / white, starting with green.
+  // With featured work showing, it takes the first green band.
+  const pillarsBg = featured.length > 0 ? "" : "surface-alt";
+  const approachBg = featured.length > 0 ? "surface-alt" : "";
   const pillars = home?.pillars ?? [];
 
   return (
@@ -71,7 +75,7 @@ export default async function HomePage() {
       )}
 
       {pillars.length > 0 && (
-        <section aria-labelledby="pillars-heading" className="py-section">
+        <section aria-labelledby="pillars-heading" className={`${pillarsBg} py-section`}>
           <Container>
             <p className="eyebrow">What we do</p>
             <h2 id="pillars-heading" className="mt-3 max-w-[22ch] text-title-2">
@@ -94,7 +98,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section aria-labelledby="approach-heading" className="surface-alt py-section">
+      <section aria-labelledby="approach-heading" className={`${approachBg} py-section`}>
         <Container className="grid gap-8 md:grid-cols-2 md:items-end">
           <div>
             <p className="eyebrow">Approach</p>
