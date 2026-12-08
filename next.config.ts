@@ -1,20 +1,14 @@
 import type { NextConfig } from "next";
+import { MAIN_DOMAIN } from "./src/lib/site";
 
 /**
- * Domains: every River Rock domain redirects (308, path kept) to the main one
- * in NEXT_PUBLIC_SITE_URL. Set the same redirects in Vercel → Domains too;
- * this is the safety net if a domain is attached without one.
- * Inactive until the main domain is one of these (Vercel previews unaffected).
- * TODO(client): main domain.
+ * Domains: www.riverrockcreative.com, riverrock.agency and www.riverrock.agency
+ * redirect (308, path and query kept) to riverrockcreative.com. Set the same
+ * redirects in Vercel → Domains too; this is the safety net if a domain is
+ * attached without one. Matches by host, so *.vercel.app is unaffected.
  */
 const RIVER_ROCK_HOSTS = ["riverrockcreative.com", "riverrock.agency"].flatMap((d) => [d, `www.${d}`]);
-const mainHost = (() => {
-  try {
-    return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "").host;
-  } catch {
-    return "";
-  }
-})();
+const mainHost = MAIN_DOMAIN;
 
 const nextConfig: NextConfig = {
   /* config options here */

@@ -51,8 +51,10 @@ Vercel builds a preview for every push.
 - **Share images:** a generated brand card (Barlow, bundled under its OFL licence in
   `src/app/_og/`) using the Sanity tagline; a Site settings share image replaces it, and pages
   with their own image override both.
-- **Domains:** `next.config.ts` 308-redirects every River Rock host to the one in
-  `NEXT_PUBLIC_SITE_URL` (a safety net; set the same redirects in Vercel → Domains).
+- **Main domain: riverrockcreative.com** (`MAIN_DOMAIN` in `src/lib/site.ts`). `next.config.ts`
+  308-redirects the other River Rock hosts to it (a safety net; set the same redirects in Vercel →
+  Domains). On Vercel, share links, the sitemap and structured data use it; `NEXT_PUBLIC_SITE_URL`
+  overrides.
 - **Video:** host-agnostic. Any HLS (`.m3u8`) or MP4 URL; hls.js (light) loads on demand only
   where the browser can't play HLS itself.
 - **After-launch features** (`src/lib/features.ts`): Ask River Rock (`/api/ask`), Brand Pulse
@@ -79,8 +81,6 @@ Vercel builds a preview for every push.
 
 **Answers needed from the client** (each is a `TODO(client):` in the code until then):
 
-- Main domain (riverrockcreative.com or riverrock.agency). Sanity's contact email is
-  `info@riverrockcreative.com`, which suggests the former; confirm.
 - Address(es) for contact enquiries, and the Brevo sender address (must be verified in Brevo).
 - CRM, or none for now.
 - Analytics tool: Plausible, Vercel Web Analytics or Fathom.
@@ -88,7 +88,6 @@ Vercel builds a preview for every push.
 
 **Vercel environment variables** (Production; see `.env.example`):
 
-- `NEXT_PUBLIC_SITE_URL` = `https://<main domain>`
 - `CONTACT_NOTIFY_EMAIL`, `CONTACT_FROM_EMAIL`, `EMAIL_API_KEY` (Brevo API v3 key, `xkeysib-…`,
   not the SMTP key). Add keys in Vercel only, never in chat or the repo.
 - Optional: `CRM_WEBHOOK_URL`, `CRM_WEBHOOK_SECRET`; Upstash for Redis from the Vercel
@@ -99,23 +98,23 @@ Vercel builds a preview for every push.
 **Domains and services:**
 
 - Vercel → Domains: add both domains and their `www` hosts; set the non-main ones to redirect (308)
-  to the main domain.
-- Sanity CORS: add the main domain (with credentials).
-- Brevo: verify the sending domain (SPF/DKIM DNS records on the main domain).
-- After launch: submit `https://<main domain>/sitemap.xml` in Google Search Console.
+  to `riverrockcreative.com` (`www.riverrockcreative.com`, `riverrock.agency`, `www.riverrock.agency`).
+- Sanity CORS: add `https://riverrockcreative.com` (with credentials).
+- Brevo: verify the sending domain (SPF/DKIM DNS records on riverrockcreative.com).
+- After launch: submit `https://riverrockcreative.com/sitemap.xml` in Google Search Console.
 
 ## Setup still to confirm (Vercel and Sanity)
 
 - Vercel env vars: `NEXT_PUBLIC_SANITY_PROJECT_ID=7m4zvvj5`, `NEXT_PUBLIC_SANITY_DATASET=production`,
   `SANITY_REVALIDATE_SECRET`.
-- Sanity CORS origins: the preview domain is confirmed (with credentials); add the main domain at launch.
+- Sanity CORS origins: the preview domain is confirmed (with credentials); add `https://riverrockcreative.com` at launch.
 - Sanity webhook to `/api/revalidate`, projection `{_type, "slug": slug.current}`, using the same secret.
   Not yet confirmed: an unsigned POST to the preview's `/api/revalidate` should answer
   `Invalid signature`, and the webhook's attempts log should show 200s after a publish.
 
 ## Open `TODO(client)` items in the code
 
-Main domain; contact notify address and Brevo sender; CRM destination; analytics tool;
+Contact notify address and Brevo sender; CRM destination; analytics tool;
 scope of the after-launch features; the reply-time promise
 ("within two business days"); Approach copy (how openly to discuss AI); culture copy;
 team members; industries (whether to lean into the DC market); real case studies (Work stays
