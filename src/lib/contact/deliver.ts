@@ -84,7 +84,12 @@ async function sendEmail(f: ContactFields, cfg: { to: string; from: string; key:
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`email provider responded ${res.status}`);
+  if (!res.ok) {
+    // Brevo's reason ("Key not found", "unrecognised IP address", an unverified
+    // sender…). It describes the account setup, not the person writing in.
+    const detail = (await res.text().catch(() => "")).slice(0, 300);
+    throw new Error(`email provider responded ${res.status} ${detail}`.trim());
+  }
 }
 
 function rows(f: ContactFields): [string, string][] {
