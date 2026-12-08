@@ -81,17 +81,18 @@ Vercel builds a preview for every push.
 
 **Answers needed from the client** (each is a `TODO(client):` in the code until then):
 
-- The Brevo sender address (must be verified in Brevo). Enquiries go to
-  hank@riverrockcreative.com (set in code; `CONTACT_NOTIFY_EMAIL` overrides it).
+- Enquiries go to hank@riverrockcreative.com from info@riverrockcreative.com (set in code;
+  `CONTACT_NOTIFY_EMAIL` / `CONTACT_FROM_EMAIL` override them). The sender must be verified
+  in Brevo.
 - CRM, or none for now.
 - Analytics tool: Plausible, Vercel Web Analytics or Fathom.
 - Video host (Mux suggested).
 
 **Vercel environment variables** (Production; see `.env.example`):
 
-- `CONTACT_FROM_EMAIL`, `EMAIL_API_KEY` (Brevo API v3 key, `xkeysib-…`,
+- `EMAIL_API_KEY` (Brevo API v3 key, `xkeysib-…`,
   not the SMTP key). Add keys in Vercel only, never in chat or the repo.
-  `CONTACT_NOTIFY_EMAIL` only to send somewhere other than hank@riverrockcreative.com.
+  `CONTACT_NOTIFY_EMAIL` / `CONTACT_FROM_EMAIL` only to change the addresses above.
 - Optional: `CRM_WEBHOOK_URL`, `CRM_WEBHOOK_SECRET`; Upstash for Redis from the Vercel
   Marketplace (sets `KV_REST_API_URL` / `KV_REST_API_TOKEN`).
 - `NEXT_PUBLIC_ANALYTICS` (+ `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` or `NEXT_PUBLIC_FATHOM_SITE_ID`).
@@ -116,7 +117,7 @@ Vercel builds a preview for every push.
 
 ## Open `TODO(client)` items in the code
 
-Brevo sender address; CRM destination; analytics tool;
+CRM destination; analytics tool;
 scope of the after-launch features; Approach copy (how openly to discuss AI); culture copy;
 team members; industries (whether to lean into the DC market); real case studies (Work stays
 hidden until then); video host;

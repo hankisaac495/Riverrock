@@ -11,8 +11,8 @@ import { ENGAGEMENT_TYPES, OTHER, type ContactFields } from "./schema";
  * Destinations come from env vars (see .env.example):
  *   CONTACT_NOTIFY_EMAIL, CONTACT_FROM_EMAIL, EMAIL_API_KEY   → email (Brevo)
  *   CRM_WEBHOOK_URL, CRM_WEBHOOK_SECRET (optional HMAC)        → CRM
- * CONTACT_NOTIFY_EMAIL defaults to DEFAULT_NOTIFY_EMAIL.
- * TODO(client): sending address, and CRM (or none).
+ * CONTACT_NOTIFY_EMAIL and CONTACT_FROM_EMAIL have defaults below.
+ * TODO(client): CRM (or none).
  *
  * Never logs the person's details: only which destinations failed and why.
  */
@@ -21,12 +21,14 @@ const TIMEOUT_MS = 8000;
 
 /** Where consultation requests go unless CONTACT_NOTIFY_EMAIL says otherwise. */
 const DEFAULT_NOTIFY_EMAIL = "hank@riverrockcreative.com";
+/** Sender unless CONTACT_FROM_EMAIL says otherwise; must be verified in Brevo. */
+const DEFAULT_FROM_EMAIL = "info@riverrockcreative.com";
 
 type Destination = { name: "email" | "crm"; send: () => Promise<void> };
 
 export class ContactNotConfiguredError extends Error {
   constructor() {
-    super("No contact destination is configured (CONTACT_FROM_EMAIL + EMAIL_API_KEY, or CRM_WEBHOOK_URL).");
+    super("No contact destination is configured (EMAIL_API_KEY, or CRM_WEBHOOK_URL).");
   }
 }
 
@@ -53,7 +55,8 @@ export async function deliverContactRequest(fields: ContactFields): Promise<void
 function configuredDestinations(fields: ContactFields): Destination[] {
   const list: Destination[] = [];
   const to = process.env.CONTACT_NOTIFY_EMAIL || DEFAULT_NOTIFY_EMAIL;
-  const { CONTACT_FROM_EMAIL: from, EMAIL_API_KEY: key, CRM_WEBHOOK_URL: crm } = process.env;
+  const from = process.env.CONTACT_FROM_EMAIL || DEFAULT_FROM_EMAIL;
+  const { EMAIL_API_KEY: key, CRM_WEBHOOK_URL: crm } = process.env;
   if (to && from && key) list.push({ name: "email", send: () => sendEmail(fields, { to, from, key }) });
   if (crm) list.push({ name: "crm", send: () => postToCrm(fields, crm, process.env.CRM_WEBHOOK_SECRET) });
   return list;
