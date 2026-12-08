@@ -202,7 +202,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
         </Container>
       )}
 
-      <CtaBand heading="Have a brand that needs to hold its shape?" />
+      <CtaBand />
     </article>
   );
 }
