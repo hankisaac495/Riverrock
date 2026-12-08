@@ -18,7 +18,7 @@ export default async function AboutPage() {
     <>
       <PageHeader
         eyebrow="About"
-        title="A river rock is shaped by the current, and stays itself."
+        title="Currents change. Brand is your rock."
         intro="River Rock Creative is a cross-media branding and design firm in the Washington, DC area. We help brands move through every channel and every new tool without losing what makes them theirs."
       />
 
