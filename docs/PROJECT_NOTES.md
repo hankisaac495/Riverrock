@@ -115,17 +115,13 @@ Vercel builds a preview for every push.
   Not yet confirmed: an unsigned POST to the preview's `/api/revalidate` should answer
   `Invalid signature`, and the webhook's attempts log should show 200s after a publish.
 
-## Contact email: where we left off (2026-12-08)
+## Contact email (working, confirmed 2026-12-09)
 
-- Brevo: hank@riverrockcreative.com is the verified sender and the recipient (both set in code).
-  The API v3 key is saved in Vercel as `EMAIL_API_KEY`; Brevo's authorised IPs look fine.
-- `main` now matches `claude/intelligent-galileo-h9866j` (fast-forwarded, then kept in step).
-- The form still fails on the **preview** link. Vercel's log: `No contact destination is configured`,
-  so the running deployment does not see `EMAIL_API_KEY`. Next checks: the exact name; Preview
-  ticked for all preview branches; testing a deployment built after the change; or test on
-  Production, where the key was set from the start. Then confirm a test email arrives.
-- If Brevo then refuses, the log line now includes Brevo's reason (key, IP, sender, or an
-  account not yet activated for transactional email).
+- Brevo sends from and to hank@riverrockcreative.com (both set in code; `CONTACT_FROM_EMAIL` /
+  `CONTACT_NOTIFY_EMAIL` override them). The API v3 key is in Vercel as `EMAIL_API_KEY`,
+  for Production and Preview.
+- A variable change only reaches deployments built after it: redeploy after any change.
+- If sending fails, Vercel's log line `[contact] …` includes Brevo's reason.
 
 ## Open `TODO(client)` items in the code
 
